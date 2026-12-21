@@ -1,0 +1,1790 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Waveover">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Waveover</title>
+<meta name="claude:search" content="A single-player tower defense game set in a maze. Build towers, shape the path, and stop waves of creeps before they reach the exit. Six towers and six creep types, 25 waves, with a boss every fifth wave. Similar to classic maze-building tower defense games.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0b1020; --panel:#141b2d; --panel-2:#1b2439; --line:#26314a;
+  --fg:#e7ecf5; --muted:#8b97b0; --accent:#ffb547; --good:#4ade80; --bad:#f87171;
+}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font:14px/1.5 Inter,system-ui,sans-serif;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-bottom:24px;
+}
+[hidden]{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-block:14px}
+.brand{font:700 20px 'Space Grotesk',system-ui,sans-serif;letter-spacing:.02em}
+.stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted)}
+.stats b{color:var(--fg);font-variant-numeric:tabular-nums;font-weight:600}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+@media (max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}}
+.board{min-width:0}
+canvas{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);background:#0d1322;cursor:crosshair;touch-action:manipulation}
+.msg{min-height:22px;margin-top:8px;color:var(--accent);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px;min-width:0}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+.big{font:700 18px 'Space Grotesk',system-ui,sans-serif;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 13px Inter,system-ui,sans-serif;background:var(--panel-2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.on{border-color:var(--accent);background:#2b2540}
+.muted{color:var(--muted)}
+.info{min-height:88px;font-size:13px}
+.info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 10px}
+.info dt{color:var(--muted)} .info dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
+.legend li{display:flex;align-items:center;gap:8px}
+.sw{width:12px;height:12px;border-radius:50%;flex:none}
+.legend svg{width:14px;height:14px;flex:none}
+.keys{font-size:12px;color:var(--muted);margin-top:8px}
+.devlog{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);white-space:pre-line;max-height:200px;overflow:auto;min-height:20px}
+.menuwrap{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:10;width:300px;max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.menu button{text-align:left}
+.menu details{background:var(--panel-2);border-radius:8px;padding:6px 10px}
+.menu summary{cursor:pointer;font-weight:600;padding:4px 0}
+.guide{margin:6px 0 4px;font-size:13px}
+.guide dt{color:var(--accent);font-weight:600;margin-top:6px;display:flex;align-items:center;gap:8px}
+.guide dt svg,.guide dt img{width:20px;height:20px;flex:none}
+.guide dd{margin:0 0 2px;color:var(--muted)}
+[hidden]{display:none !important}
+.home{position:fixed;inset:0;z-index:50;background-color:var(--bg);background-image:radial-gradient(ellipse at 50% 30%,rgba(255,181,71,.08),transparent 60%),linear-gradient(rgba(139,151,176,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(139,151,176,.07) 1px,transparent 1px);background-size:auto,40px 40px,40px 40px;overflow:hidden;padding:0;display:block}
+.home-inner{width:100%;max-width:560px}
+.home-title{margin:0;font:700 clamp(40px,11vh,68px)/1 'Space Grotesk',system-ui,sans-serif;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;text-shadow:0 0 18px rgba(255,181,71,.35)}
+.home-tag{color:var(--muted);text-align:center;margin:6px 0 18px}
+.hcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+.hcard details{background:var(--panel-2);border-radius:8px;padding:6px 10px;margin-top:6px}
+.hcard summary{cursor:pointer;font-weight:600;padding:4px 0}
+.maps{position:relative;height:270px;margin-top:6px}
+.mapcard{position:absolute;top:0;width:62%;display:grid;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);font-size:13px;transition:left .25s ease, opacity .25s ease;box-shadow:0 6px 16px rgba(0,0,0,.4);cursor:pointer}
+.mapcard.on{border-color:var(--accent)}
+.mapcard canvas{width:100%;height:auto;aspect-ratio:3/2;border-radius:6px;display:block}
+.mapcard.blank{display:grid;place-items:center;min-height:120px;border-style:dashed;color:var(--muted);text-align:center;background:transparent}
+.howto{margin:0;padding-left:20px;color:var(--muted);display:grid;gap:6px}
+.overlay{position:fixed;inset:0;z-index:40;background:rgba(5,8,16,.78);display:flex;align-items:center;justify-content:center;padding:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;max-width:340px;text-align:center}
+.box h2{font:700 24px 'Space Grotesk',system-ui,sans-serif;margin:0 0 6px}
+.box p{margin:0 0 16px;color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent)}
+/* touch layout: the board fills the screen and the controls float over it */
+html,body{height:100%;overflow:hidden}
+body{padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+header.top{position:fixed;top:0;left:0;right:0;z-index:20;padding:10px 12px;pointer-events:none;flex-wrap:nowrap;justify-content:flex-end}
+header.top > *{pointer-events:none}
+header.top #menuBtn{pointer-events:auto}
+header.top #menu{pointer-events:auto}
+.brand{display:none}
+header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:14px}
+.layout{display:contents}
+.board{position:fixed;inset:0;z-index:1;pointer-events:none}
+#board{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;cursor:crosshair;pointer-events:auto;touch-action:none}
+.msg{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);margin:0;min-height:0;white-space:nowrap;text-shadow:0 1px 3px #000;font-size:13px;pointer-events:none;z-index:6}
+
+/* mobile layout: full-width board, tower tray along the bottom, card above the selected tower */
+.dock{position:fixed;top:44px;right:0;bottom:0;width:72px;z-index:5;pointer-events:none;display:flex;flex-direction:column;padding:6px 0 6px 6px;background:none;border:0}
+.dockleft > *{pointer-events:auto}
+#next{pointer-events:none}
+.dockleft{position:fixed;left:12px;bottom:12px;z-index:5;pointer-events:none;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px;max-width:calc(100vw - 88px);padding:0;background:none;border:0}
+.dockleft #next{order:-1;width:100%}
+.dockleft button{padding:4px 8px;font-size:12px;background:transparent;text-shadow:0 1px 3px #000}
+.wavetxt{font-size:12px;color:var(--muted);white-space:nowrap;text-shadow:0 1px 3px #000}
+.tray{flex:1;min-height:0;pointer-events:auto;display:flex;flex-direction:column;gap:4px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;padding:2px;scrollbar-width:none}
+.tray::-webkit-scrollbar{display:none}
+.tray button{flex:none;width:100%;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:2px;background:none;border:0;touch-action:pan-y;user-select:none;text-shadow:0 1px 3px #000}
+.tray button svg{width:30px;height:30px;display:block;filter:drop-shadow(0 1px 2px #000)}
+.tray button.on svg{filter:drop-shadow(0 0 4px var(--accent)) drop-shadow(0 1px 2px #000)}
+.tray button span{font-size:10px;font-weight:600;line-height:1.1;text-align:center}
+.tray button .c{font-size:10px;color:var(--accent);font-weight:400;line-height:1.1;white-space:nowrap}
+.tcard{position:fixed;left:0;top:0;z-index:7;width:210px;padding:10px;background:rgba(13,19,34,.94);border:1px solid var(--line);border-radius:10px;pointer-events:auto}
+.tcard .info{min-height:0;font-size:13px;margin:0}
+.tcard .big{margin:0 0 6px;font-size:15px}
+.tcard dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0 0 8px;font-size:12px}
+.tcard dt,.tcard dd{margin:0}
+.tcard .row{flex-direction:row;gap:6px}
+.tcard.stats{width:240px}
+.tcard.stats .info{font-size:14px}
+.tcard.stats dl{font-size:14px;gap:4px 12px}
+.tcard .row button{flex:1;padding:6px 4px;font-size:12px;background:rgba(27,36,57,.9)}
+/* home: pixel scene with a plain centred menu */
+.home{position:fixed;inset:0;z-index:50;background-color:var(--bg);background-image:radial-gradient(ellipse at 50% 30%,rgba(255,181,71,.08),transparent 60%),linear-gradient(rgba(139,151,176,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(139,151,176,.07) 1px,transparent 1px);background-size:auto,40px 40px,40px 40px;overflow:hidden;padding:0;display:block}
+.home-menu{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;box-sizing:border-box;text-align:center}
+.home-title{margin:0;font:700 clamp(40px,11vh,68px)/1 'Space Grotesk',system-ui,sans-serif;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;text-shadow:0 0 18px rgba(255,181,71,.35)}
+.menu-list{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:6px}
+.mi{background:none;border:0;border-radius:0;padding:4px 12px;font:600 clamp(16px,4.5vh,22px)/1.2 'Space Grotesk',system-ui,sans-serif;color:var(--fg);cursor:pointer;letter-spacing:.1em;text-transform:uppercase}
+.mi:hover,.mi:focus-visible{color:var(--accent);outline:none}
+#startBtn:hover::before,#startBtn:focus-visible::before,#howBtn:hover::before,#howBtn:focus-visible::before,#howClose:hover::before,#howClose:focus-visible::before{content:"\25B6  "}
+.mapsel{display:flex;align-items:center;gap:6px;width:min(92vw,440px)}
+.mapsel .mi{padding:2px 8px;font-size:30px}
+.mapsel .mi::before{content:none}
+.maps{position:relative;flex:1;height:190px}
+.mapcard{width:50%}
+.howpanel{position:absolute;inset:0;z-index:20;background:rgba(8,14,28,.94);overflow:auto;padding:24px 16px;box-sizing:border-box;text-align:left}
+.howpanel-inner{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.howpanel .howto{font-size:14px}
+.howpanel details{background:var(--panel-2);border-radius:8px;padding:6px 10px;margin-top:4px}
+.howpanel summary{cursor:pointer;font-weight:600;padding:4px 0}
+#howClose{align-self:center;margin-top:8px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">Waveover</div>
+  <div class="stats">
+    <span>Gold <b id="gold">0</b></span>
+    <span>Lives <b id="lives">0</b></span>
+    <span>Wave <b id="wave">0</b>/25</span>
+  </div>
+  <div class="menuwrap">
+    <button id="menuBtn" type="button">Menu</button>
+    <div id="menu" class="menu" hidden>
+      <details>
+        <summary>Tower guide</summary>
+        <dl class="guide">
+          <dt><svg viewBox="0 0 16 16"><polygon points="8,1.5 14.5,14.5 1.5,14.5" fill="#7dd3fc"/></svg>Dart</dt><dd>Fast single target. Cheap and weak.</dd>
+          <dt><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#fb923c"/></svg>Mortar</dt><dd>Lobs a shell that splashes everything near its target. Takes a moment to land.</dd>
+          <dt><svg viewBox="0 0 16 16"><polygon points="8,1 15,8 8,15 1,8" fill="#c4b5fd"/></svg>Railgun</dt><dd>Huge damage. Fires at the creep closest to the exit. Hits Ghosts. A last resort.</dd>
+          <dt><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#67e8f9"/></svg>Frost</dt><dd>No damage. Slows creeps in range: 60% at level 1, down to 30% at level 4. Stacks up to 3 times, but never below 15% speed. Ghosts take half the slow.</dd>
+          <dt><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4" fill="#facc15"/><circle cx="8" cy="8" r="6.8" fill="none" stroke="#facc15" stroke-width="1.2"/></svg>Laser</dt><dd>Touching Lasers link and drain one target together. Each Laser adds its damage, up to 6 links. A full set gets +15%.</dd>
+          <dt><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" fill="#f472b6"/><circle cx="8" cy="8" r="6.5" fill="none" stroke="#f472b6" stroke-width="1.5"/></svg>Pulse</dt><dd>Splits its damage evenly between every creep in range. One lone creep takes it all.</dd>
+          <dt><svg viewBox="0 0 16 16"><path d="M8 1 L9.6 6.4 L15 8 L9.6 9.6 L8 15 L6.4 9.6 L1 8 L6.4 6.4 Z" fill="#f0abfc"/></svg>Beacon</dt><dd>Costs 500. Shoots nothing, with a large range like the Railgun. Towers in range get +5% damage, +5% fire rate and +5% kill gold per Beacon level, up to +20% at level 4. Only the strongest Beacon in range counts.</dd>
+        </dl>
+      </details>
+      <details>
+        <summary>Creep guide</summary>
+        <dl class="guide">
+          <dt><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="#cbd5e1"/></svg>Grunt</dt><dd>Plain. A good baseline.</dd>
+          <dt><svg viewBox="0 0 16 16"><polygon points="8,1.5 14.5,14.5 1.5,14.5" fill="#fde047"/></svg>Runner</dt><dd>Fast and fragile.</dd>
+          <dt><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5" fill="#1d4ed8"/><circle cx="8" cy="8" r="7" fill="none" stroke="#1e40af" stroke-width="1.2"/></svg>Shield</dt><dd>Takes 60% from projectiles and 90% from energy.</dd>
+          <dt><svg viewBox="0 0 16 16"><circle cx="4.5" cy="5.5" r="3" fill="#fb923c"/><circle cx="11.5" cy="5.5" r="3" fill="#fb923c"/><circle cx="8" cy="11.5" r="3" fill="#fb923c"/></svg>Herd</dt><dd>Travels in big packs. Speeds up the closer they pack together.</dd>
+          <dt><svg viewBox="0 0 16 16"><polygon points="8,1 15,8 8,15 1,8" fill="#e2e8f0" opacity=".7"/></svg>Ghost</dt><dd>Takes only half the Frost slow. Projectile towers can't hit it.</dd>
+          <dt><svg viewBox="0 0 16 16"><polygon points="14,8 11.5,12.3 4.5,12.3 2,8 4.5,3.7 11.5,3.7" fill="#f1f5f9"/></svg>Reflect</dt><dd>Immune to energy. Only projectile towers can hurt it.</dd>
+          <dt><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#dc2626"/><circle cx="13" cy="3" r="1.5" fill="#fde047"/></svg>Bomber</dt><dd>On death, stuns nearby towers for 2.5 seconds.</dd>
+          <dt><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="2" fill="#a3e635"/><circle cx="12" cy="4" r="2" fill="#a3e635"/><circle cx="8" cy="8" r="2" fill="#a3e635"/><circle cx="4" cy="12" r="2" fill="#a3e635"/><circle cx="12" cy="12" r="2" fill="#a3e635"/></svg>Swarm</dt><dd>Six bodies moving together. Only the body being hit shows a health bar. When it dies, the next one takes over. Single shots and Pulse hit one body at a time. Mortar splash hits them all.</dd>
+          <dt><svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" fill="#a855f7"/></svg>Brute</dt><dd>Boss every fifth wave. Huge HP and a big bounty.</dd>
+        </dl>
+      </details>
+      <button id="resetItem" type="button">Reset run</button>
+      <button id="backItem" type="button">Back to menu</button>
+    </div>
+  </div>
+</header>
+
+<section class="board">
+    <canvas id="board" aria-label="Maze board. Tap a tile to build or select. Drag to pan, pinch to zoom."></canvas>
+    <div id="msg" class="msg" role="status" aria-live="polite"></div>
+  </section>
+
+  <div id="tcard" class="tcard" hidden>
+    <div id="info" class="info muted">Tap a built tower to upgrade or sell it.</div>
+  </div>
+
+  <footer class="dock">
+    <div class="dockleft">
+      <button id="callBtn" type="button">Call next wave</button>
+      <button id="speedBtn" type="button">1× speed</button>
+      <button id="muteBtn" type="button">Sound on</button>
+      <div id="next" class="wavetxt">&nbsp;</div>
+    </div>
+    <div id="towers" class="tray" role="toolbar" aria-label="Towers"></div>
+  </footer>
+
+
+<div id="overlay" class="overlay" hidden>
+  <div class="box">
+    <h2 id="ovTitle"></h2>
+    <p id="ovText"></p>
+    <button id="again" type="button">Play again</button>
+    <button id="homeBtn" type="button">Back to home</button>
+  </div>
+</div>
+
+<div id="confirm" class="overlay" hidden>
+  <div class="box">
+    <h2>Leave this run?</h2>
+    <p>Your progress in this run will be lost.</p>
+    <div class="row">
+      <button id="leaveBtn" type="button">Leave run</button>
+      <button id="stayBtn" type="button">Keep playing</button>
+    </div>
+  </div>
+</div>
+
+<div id="home" class="home">
+  <div class="home-menu">
+    <h1 class="home-title">Waveover</h1>
+    <nav class="menu-list" aria-label="Main menu">
+      <button id="startBtn" class="mi" type="button">Start game</button>
+      <div class="mapsel">
+        <button id="mapPrev" class="mi" type="button" aria-label="Previous map">&lsaquo;</button>
+        <div id="maps" class="maps"></div>
+        <button id="mapNext" class="mi" type="button" aria-label="Next map">&rsaquo;</button>
+      </div>
+      <button id="howBtn" class="mi" type="button">How to play</button>
+    </nav>
+    <div id="howPanel" class="howpanel" hidden>
+      <div class="howpanel-inner">
+        <div class="label">How to play</div>
+        <ul class="howto">
+          <li>Place towers on open ground. Creeps find their way around them.</li>
+          <li>Creeps walk from IN to OUT. Each one that gets through costs a life.</li>
+          <li>Clearing a wave pays a bonus. Gold you save earns interest between waves.</li>
+          <li>Upgrade towers up to level 4. Selling refunds half what you spent.</li>
+        </ul>
+        <div id="homeGuides"></div>
+        <button id="howClose" class="mi" type="button">Back</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ---------- constants ----------
+  const TILE = 32, W = 18, H = 12, MAX_WAVE = 25;
+  let ENT, EXT; // set by loadMap
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const BASE_SPEED = 1.6, BASE_HP = 18.5, HP_GROWTH = 1.25, START_GOLD = 40, SELL_REFUND = 0.5;
+  const HEAT_STEP = 0.3, HEAT_NEIGH = 0.15, HEAT_MAX = 4, HEAT_DECAY = 0.97;
+  const BOSS_EVERY = 5, WAVE_TIMEOUT = 60, PREP_TIME = 12, FIRST_PREP = 20;
+  const SPEEDS = [1, 2, 4, 8, 16];
+  const FROST_MAX_STACKS = 3, FROST_MIN_SPEED = 0.15, BEACON_LINK_BONUS = 1.25, BEACON_MAX_LINK = 6;
+  const HERD_PACK_R = 2.5, HERD_MAX_SPEED = 2;
+  const MORTAR_FLIGHT = 0.7, BOMB_STUN = 2.5, BEACON_FULL_BONUS = 1.15;
+  const INTEREST_RATE = 0.10, LEVEL_DMG = [1, 1.5, 2.25, 4.5];
+  const FROST_SLOW = [0.6, 0.5, 0.4, 0.3];
+  function cycleSpeed() { const i = SPEEDS.indexOf(S.speedMul); S.speedMul = SPEEDS[(i + 1) % SPEEDS.length]; }
+  // the game is frozen whenever the in-game menu is open
+  function isPaused() { return atHome || !document.getElementById("menu").hidden || !document.getElementById("confirm").hidden; }
+
+  const MAP = [
+    "S.................",
+    "..................",
+    "..................",
+    "###############...",
+    "..................",
+    "..................",
+    "...##############.",
+    "..................",
+    "..................",
+    "..................",
+    "...###############",
+    ".................E",
+  ];
+
+  const MAPS = [
+    { name: "Classic", rows: MAP },
+    { name: "Fractured", rows: [
+    "..................",
+    "....##...#....#...",
+    "....#.......##.#..",
+    "..##.........#....",
+    "S.#...##..........",
+    "...#....###.......",
+    "##.......#....#...",
+    ".#...##.........##",
+    "....#.....##......",
+    "..#...#......#.##.",
+    "#####.......#....E",
+    "..................",
+    ] },
+    { name: "Crosscut", rows: [
+    "........#.........",
+    "........#.........",
+    ".....#..#.........",
+    "......#.#.........",
+    "S......#..........",
+    "..................",
+    ".........#........",
+    "..###.....#.......",
+    ".........#.##.#...",
+    "........#......#.E",
+    ".......#.......##.",
+    "......#........#..",
+    ] },
+    { name: "Open", rows: [
+    "..................",
+    "...............S..",
+    "..................",
+    "..................",
+    "..................",
+    "..................",
+    "..................",
+    "..................",
+    "..................",
+    "..................",
+    "E.................",
+    "..................",
+    ] },
+  ];
+
+  const TOWER_ORDER = ["dart", "mortar", "railgun", "frost", "beacon", "pulse", "aura"];
+  const TOWERS = {
+    dart:   { name: "Dart",   cost: 15, range: 3.5, cd: 0.5, dmg: 4,  color: "#7dd3fc", desc: "Fast single target. Cheap and weak." },
+    mortar: { name: "Mortar", cost: 30, upgBase: 40, range: 4,   cd: 1.8, dmg: 14, color: "#fb923c", desc: "Splash damage around the target.", splash: 1.5 },
+    railgun: { name: "Railgun", cost: 100, range: 7, cd: 3, dmg: 175, color: "#c4b5fd", desc: "Huge damage. Fires at the creep closest to the exit. Hits Ghosts. A last resort." },
+    frost:  { name: "Frost",  cost: 40, range: 3,   cd: 0.5, dmg: 0,  color: "#67e8f9", desc: "No damage. Slows creeps in range to 60%, down to 30% at level 4. Stacks up to 3 times, but never slows a creep below 15% speed.", slowDur: 0.6 },
+    beacon: { name: "Laser", cost: 50, range: 3.5, cd: 0.6, dmg: 3,  color: "#facc15", desc: "Touching Lasers link and drain one target together. Each Laser adds its damage, up to 6 links. A full set of 6 gets +15% and a gold border." },
+    pulse:  { name: "Pulse",  cost: 70, range: 2.5, cd: 1.2, dmg: 40, color: "#f472b6", desc: "Splits its damage evenly between every creep in range. One lone creep takes it all." },
+    aura:   { name: "Beacon", cost: 500, range: 7, cd: 1, dmg: 0, color: "#f0abfc", aura: true, desc: "No shots. Towers in range get +5% damage, +5% fire rate and +5% kill gold per Beacon level, up to +20% at level 4. Only the strongest Beacon in range counts." },
+  };
+
+  const CREEPS = {
+    grunt:  { name: "Grunt",  hp: 1,   speed: 1,   bounty: 1, color: "#cbd5e1", gap: 0.9, r: 0.22 },
+    runner: { name: "Runner", hp: 0.6, speed: 2,   bounty: 1, color: "#fde047", gap: 0.5, r: 0.16 },
+    shield: { name: "Shield", hp: 1,   speed: 0.8, bounty: 2, color: "#1d4ed8", gap: 1.2, r: 0.24, resist: { proj: 0.6, energy: 0.9 } },
+    herd:   { name: "Herd",   hp: 0.7, speed: 1,   bounty: 1, color: "#fb923c", gap: 0.12, r: 0.16 },
+    ghost:  { name: "Ghost",  hp: 1,   speed: 1,   bounty: 2, color: "#e2e8f0", gap: 1.0, r: 0.22, ghostly: true, frostTaken: 0.5, resist: { proj: 0 } },
+    brute:  { name: "Brute",  hp: 6,   speed: 0.5, bounty: 15, color: "#a855f7", gap: 3,   r: 0.36 },
+    swarm:  { name: "Swarm",  hp: 1, speed: 1.1, bounty: 1, color: "#a3e635", gap: 1.5, r: 0.11, swarm: 6 },
+    reflect: { name: "Reflect", hp: 1,  speed: 1,   bounty: 2, color: "#f1f5f9", gap: 1.0, r: 0.22, resist: { proj: 1, energy: 0 } },
+    bomber: { name: "Bomber", hp: 0.8, speed: 1.2, bounty: 2, color: "#dc2626", gap: 1.1, r: 0.2, boom: 1.5 },
+  };
+
+  // ---------- terrain (set per map) ----------
+  let terrain = [];
+  let mapIdx = 0;
+  function loadMap(i) {
+    mapIdx = i;
+    const rows = MAPS[i].rows;
+    terrain = new Array(W * H);
+    for (let y = 0; y < H; y++) {
+      const row = (rows[y] || "").padEnd(W, "#").slice(0, W);
+      for (let x = 0; x < W; x++) {
+        const ch = row[x];
+        terrain[y * W + x] = ch === "#" ? "wall" : ch === "S" ? "entrance" : ch === "E" ? "exit" : "floor";
+        if (ch === "S") ENT = { x, y };
+        if (ch === "E") EXT = { x, y };
+      }
+    }
+  }
+  loadMap(0);
+  const idx = (x, y) => y * W + x;
+  const inb = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
+
+  // ---------- state ----------
+  let S, nid = 0;
+  function newState() {
+    nid = 0;
+    return {
+      t: 0, gold: START_GOLD, lives: 20, wave: 0, over: null, speedMul: 1, paused: false,
+      towers: [], towerAt: new Map(), creeps: [], spawns: [],
+      nextIn: FIRST_PREP, waveStart: {}, pending: {}, alive: {}, cleared: {},
+      heat: new Float64Array(W * H), field: new Float64Array(W * H), dirty: true, decayAcc: 0,
+      selType: null, selTower: null, hover: null, preview: null, lastType: "dart", fx: [], shells: [],
+    };
+  }
+
+  // ---------- pathing ----------
+  function blocked(x, y) {
+    const i = idx(x, y);
+    return terrain[i] === "wall" || S.towerAt.has(i);
+  }
+
+  function computeField() {
+    const n = W * H;
+    const d = new Float64Array(n).fill(Infinity);
+    const done = new Uint8Array(n);
+    d[idx(EXT.x, EXT.y)] = 0;
+    for (;;) {
+      let best = -1, bv = Infinity;
+      for (let i = 0; i < n; i++) if (!done[i] && d[i] < bv) { bv = d[i]; best = i; }
+      if (best < 0) break;
+      done[best] = 1;
+      const x = best % W, y = (best / W) | 0;
+      for (const [dx, dy] of DIRS) {
+        const nx = x + dx, ny = y + dy;
+        if (!inb(nx, ny) || blocked(nx, ny)) continue;
+        const ni = idx(nx, ny);
+        const nd = bv + 1 + S.heat[ni];
+        if (nd < d[ni]) d[ni] = nd;
+      }
+    }
+    S.field = d;
+    S.dirty = false;
+  }
+
+  function routeExists() {
+    const seen = new Uint8Array(W * H);
+    const q = [idx(ENT.x, ENT.y)];
+    seen[q[0]] = 1;
+    while (q.length) {
+      const i = q.pop();
+      const x = i % W, y = (i / W) | 0;
+      if (x === EXT.x && y === EXT.y) return true;
+      for (const [dx, dy] of DIRS) {
+        const nx = x + dx, ny = y + dy;
+        if (!inb(nx, ny) || blocked(nx, ny)) continue;
+        const ni = idx(nx, ny);
+        if (!seen[ni]) { seen[ni] = 1; q.push(ni); }
+      }
+    }
+    return false;
+  }
+
+  function addHeat(x, y) {
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const nx = x + dx, ny = y + dy;
+      if (!inb(nx, ny)) continue;
+      const i = idx(nx, ny);
+      if (terrain[i] !== "floor") continue;
+      const add = dx === 0 && dy === 0 ? HEAT_STEP : HEAT_NEIGH;
+      S.heat[i] = Math.min(HEAT_MAX, S.heat[i] + add);
+    }
+    S.dirty = true;
+  }
+
+  // ---------- creeps ----------
+  function buildWave(w) {
+    const g = [["grunt", 5 + 2 * w]];
+    if (w >= 3) g.push(["runner", Math.min(w - 2, 6)]);
+    if (w >= 6) {
+      g.push(["shield", Math.min(w - 4, 8)]);
+      g.push(["herd", Math.min(10 + 3 * (w - 6), 30)]);
+    }
+    if (w >= 10) g.push(["ghost", Math.min(w - 8, 7)]);
+    if (w >= 12) g.push(["reflect", Math.min(w - 10, 6)]);
+    if (w >= 10) g.push(["bomber", Math.min(w - 6, 12)]);
+    if (w >= 8) g.push(["swarm", Math.min(w - 6, 5)]);
+    if (w % BOSS_EVERY === 0) g.push(["brute", w / BOSS_EVERY]);
+    return g;
+  }
+
+  function startWave() {
+    sfx("wave");
+    // gold banked between waves earns interest
+    const interest = Math.floor(S.gold * INTEREST_RATE);
+    if (interest > 0) S.gold += interest;
+    S.wave++;
+    const w = S.wave;
+    S.waveStart[w] = S.t;
+    S.pending[w] = 0;
+    S.alive[w] = 0;
+    S.nextIn = null;
+    let t = S.t;
+    const groups = buildWave(w);
+    for (const [type, n] of groups) {
+      for (let i = 0; i < n; i++) {
+        S.spawns.push({ t, type, wave: w });
+        t += CREEPS[type].gap;
+      }
+      S.pending[w] += n;
+      t += 2;
+    }
+    S.spawns.sort((a, b) => a.t - b.t);
+    flash("Wave " + w + " incoming");
+  }
+
+  function spawnCreep(type, w) {
+    const def = CREEPS[type];
+    const unit = Math.round(BASE_HP * def.hp * Math.pow(HP_GROWTH, w - 1));
+    // a swarm is several bodies sharing one position; each body has its own HP
+    const bodies = def.swarm ? Array(def.swarm).fill(unit) : null;
+    const maxHp = bodies ? unit * def.swarm : unit;
+    const c = {
+      id: ++nid, type, def, wave: w, alive: true,
+      x: ENT.x + 0.5, y: ENT.y + 0.5, tgt: null,
+      hp: maxHp, maxHp, bodies, bodyMax: unit, slowT: 0, slowF: 1, fv: 0,
+    };
+    c.fv = S.field[idx(ENT.x, ENT.y)];
+    S.creeps.push(c);
+    S.pending[w]--;
+    S.alive[w]++;
+  }
+
+  function nextTile(c) {
+    const tx = Math.floor(c.x), ty = Math.floor(c.y);
+    let best = null, bv = Infinity;
+    for (const [dx, dy] of DIRS) {
+      const nx = tx + dx, ny = ty + dy;
+      if (!inb(nx, ny) || blocked(nx, ny)) continue;
+      const v = S.field[idx(nx, ny)];
+      if (v < bv) { bv = v; best = { x: nx, y: ny }; }
+    }
+    if (!best || bv === Infinity) return null;
+    return { x: best.x + 0.5, y: best.y + 0.5 };
+  }
+
+  // a Herd creep speeds up with each other Herd creep packed close to it: 0.5x alone, up to HERD_MAX_SPEED
+  function herdSpeed(c) {
+    let n = 0;
+    for (const o of S.creeps) {
+      if (!o.alive || o === c || o.type !== "herd") continue;
+      if (Math.hypot(o.x - c.x, o.y - c.y) <= HERD_PACK_R) n++;
+    }
+    return Math.min(HERD_MAX_SPEED, 0.5 + 0.1 * n);
+  }
+
+  function leak(c) {
+    c.alive = false;
+    S.alive[c.wave]--;
+    sfx("leak");
+    S.lives -= c.bodies ? c.bodies.filter(h => h > 0).length : 1;
+    flash("A creep reached the exit. -1 life");
+    spark(EXT.x + 0.5, EXT.y + 0.5, "#f87171");
+    if (S.lives <= 0) { S.lives = 0; S.over = "lose"; }
+  }
+
+  // pays the bounty and heat for one kill (a whole creep, or one swarm body)
+  // the tower that is firing right now, so its kills can pay its own gold bonus
+  let shooter = null;
+  // kill gold bonus by the killing tower's level: +5% at level 2, +10% at level 3, +25% at level 4; plus the Beacon gold bonus
+  const UPGRADE_GOLD = [0, 0.05, 0.10, 0.25];
+  const killMul = () => (shooter ? (1 + UPGRADE_GOLD[shooter.level - 1]) * (1 + auraOf(shooter).gold) : 1);
+  function shoot(t, c, amt, aoe, kind) {
+    shooter = t;
+    try { damageCreep(c, amt, aoe, kind); } finally { shooter = null; }
+  }
+  function payOut(c) {
+    const tx = Math.floor(c.x), ty = Math.floor(c.y);
+    const heatHere = S.heat[idx(tx, ty)] || 0;
+    const base = c.def.bounty;
+    const gold = Math.round(base * (1 + heatHere / HEAT_MAX) * killMul());
+    S.gold += gold;
+    if (gold > base) flash("Choke kill: +" + gold + " gold");
+    addHeat(tx, ty);
+    spark(c.x, c.y, c.def.color);
+  }
+
+  function killCreep(c) {
+    c.alive = false;
+    S.alive[c.wave]--;
+    payOut(c);
+    if (c.def.boom) explode(c);
+  }
+
+  // a Bomber's death stuns every tower in its blast radius, so they stop firing for a few seconds
+  function explode(c) {
+    sfx("boom");
+    for (const t of S.towers) {
+      const cc = center(t);
+      if (Math.hypot(cc.x - c.x, cc.y - c.y) <= c.def.boom) t.stun = S.t + BOMB_STUN;
+    }
+    S.fx.push({ k: "ring", x: c.x, y: c.y, r0: 0.1, r1: c.def.boom, color: "#f87171", life: 0.5, max: 0.5 });
+    flash("Bomber exploded. Nearby towers stunned");
+  }
+
+  // aoe = true when the shot hits every body in a swarm (splash), false for single-target shots
+  // kind = "proj" or "energy", matched against the creep's resist multipliers (default 1)
+  function damageCreep(c, amt, aoe, kind) {
+    if (!c.alive) return;
+    const r = c.def.resist && c.def.resist[kind];
+    amt *= r === undefined ? 1 : r;
+    if (amt <= 0) return;
+    if (!c.bodies) {
+      c.hp -= amt;
+      if (c.hp <= 0) killCreep(c);
+      return;
+    }
+    for (let i = 0; i < c.bodies.length; i++) {
+      if (c.bodies[i] <= 0) continue;
+      c.bodies[i] -= amt;
+      if (c.bodies[i] <= 0) { c.bodies[i] = 0; payOut(c); }
+      if (!aoe) break;
+    }
+    c.hp = c.bodies.reduce((a, b) => a + Math.max(0, b), 0);
+    if (c.hp <= 0) { c.alive = false; S.alive[c.wave]--; }
+  }
+
+  // each Frost tower in range adds a stack; stacks multiply and cap at FROST_MAX_STACKS
+  function slowFactor(c) {
+    if (!c.frost) return 1;
+    let f = 1, n = 0;
+    for (const id in c.frost) {
+      const s = c.frost[id];
+      if (s.until > S.t) { if (n < FROST_MAX_STACKS) { f *= 1 - (1 - s.f) * (c.def.frostTaken ?? 1); n++; } }
+      else delete c.frost[id];
+    }
+    // stacked Frost never slows a creep below FROST_MIN_SPEED
+    return Math.max(f, FROST_MIN_SPEED);
+  }
+
+  function moveCreep(c, dt) {
+    const tx = Math.floor(c.x), ty = Math.floor(c.y);
+    if (tx === EXT.x && ty === EXT.y) { leak(c); return; }
+    c.fv = S.field[idx(tx, ty)];
+    if (!c.tgt) { c.tgt = nextTile(c); if (!c.tgt) return; }
+    let spd = c.def.speed * BASE_SPEED * slowFactor(c);
+    if (c.type === "herd") spd *= herdSpeed(c);
+    const dx = c.tgt.x - c.x, dy = c.tgt.y - c.y, d = Math.hypot(dx, dy), step = spd * dt;
+    if (d <= step) { c.x = c.tgt.x; c.y = c.tgt.y; c.tgt = null; }
+    else { c.x += dx / d * step; c.y += dy / d * step; }
+  }
+
+  // ---------- towers ----------
+  const rangeOf = t => TOWERS[t.type].range * (1 + 0.1 * (t.level - 1));
+  // Beacon buffs: the strongest Beacon in range sets the bonus (5% per its level). Beacons do not stack.
+  const AURA_STEP = 0.05;
+  function auraOf(t) {
+    const none = { dmg: 0, rate: 0, gold: 0 };
+    if (TOWERS[t.type].aura) return none;
+    const cc = center(t);
+    let lvl = 0;
+    for (const b of S.towers) {
+      if (b.type !== "aura" || b.level <= lvl) continue;
+      const bc = center(b);
+      if (Math.hypot(cc.x - bc.x, cc.y - bc.y) <= rangeOf(b)) lvl = b.level;
+    }
+    if (!lvl) return none;
+    const v = AURA_STEP * lvl;
+    return { dmg: v, rate: v, gold: v };
+  }
+  const dmgOf = t => TOWERS[t.type].dmg * LEVEL_DMG[t.level - 1] * (1 + auraOf(t).dmg);
+  const center = t => ({ x: t.x + 0.5, y: t.y + 0.5 });
+  const aliveCreeps = () => S.creeps.filter(c => c.alive);
+
+  function beaconGroup(t) {
+    const seen = new Set([t.id]), out = [t], q = [t];
+    while (q.length) {
+      const cur = q.pop();
+      for (const [dx, dy] of DIRS) {
+        const o = S.towerAt.get(idx(cur.x + dx, cur.y + dy));
+        if (o && o.type === "beacon" && !seen.has(o.id)) { seen.add(o.id); out.push(o); q.push(o); }
+      }
+    }
+    return out;
+  }
+
+  // each upgrade level fires 25% faster
+  const cdOf = t => TOWERS[t.type].cd / (1 + 0.25 * (t.level - 1)) / (1 + auraOf(t).rate);
+
+  // Towers only target creeps they can actually damage: projectile towers skip Ghosts, energy towers skip Reflects
+  // "rail" is its own damage type, so no creep resists it: Ghosts can be hit
+const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", beacon: "energy" };
+  const canHit = (c, kind) => !(c.def.resist && c.def.resist[kind] === 0);
+
+  // a Beacon group drains its locked target continuously. Only the Beacon closest to the target beams.
+  function beaconDrain(group, dt) {
+    const active = group.filter(g => S.t >= (g.stun || 0));
+    if (!active.length) return;
+    const inAnyRange = c => active.some(g => { const gc = center(g); return Math.hypot(c.x - gc.x, c.y - gc.y) <= rangeOf(g); });
+    const head = group.reduce((a, b) => (b.id < a.id ? b : a));
+    let target = head.lock;
+    if (!target || !target.alive || !inAnyRange(target)) {
+      target = null;
+      for (const c of aliveCreeps()) if (canHit(c, "energy") && inAnyRange(c) && (!target || c.fv < target.fv)) target = c;
+      head.lock = target;
+    }
+    if (!target) return;
+    let src = null, best = Infinity;
+    for (const g of active) {
+      const gc = center(g), d = Math.hypot(target.x - gc.x, target.y - gc.y);
+      if (d <= rangeOf(g) && d < best) { best = d; src = g; }
+    }
+    if (!src) return;
+    // group DPS = average single-shot DPS x number linked, plus a bonus for a full set
+    const avgDps = group.reduce((a, g) => a + dmgOf(g), 0) / group.length / TOWERS.beacon.cd;
+    const rate = avgDps * group.length * (group.length >= BEACON_MAX_LINK ? BEACON_FULL_BONUS : 1);
+    shoot(src, target, rate * dt, false, "energy");
+    sfx("beacon", 180);
+    src.beam = { t: S.t, x2: target.x, y2: target.y, w: 0.08 + 0.03 * (group.length - 1) };
+  }
+
+  function updateTowers(dt) {
+    const doneBeacons = new Set();
+    for (const t of S.towers) {
+      if (t.type === "aura") continue;
+      if (t.type === "beacon") {
+        if (doneBeacons.has(t.id)) continue;
+        const full = beaconGroup(t);
+        full.forEach(g => doneBeacons.add(g.id));
+        beaconDrain(full.slice(0, BEACON_MAX_LINK), dt);
+        continue;
+      }
+      t.cd -= dt;
+      if (S.t < (t.stun || 0)) continue;
+      if (t.cd > 0) continue;
+      const def = TOWERS[t.type], r = rangeOf(t), cc = center(t);
+      const creeps = aliveCreeps();
+
+      if (t.type === "frost") {
+        t.cd = cdOf(t);
+        sfx("frost", 220);
+        for (const c of creeps) {
+          if (Math.hypot(c.x - cc.x, c.y - cc.y) <= r) {
+            (c.frost ||= {})[t.id] = { until: S.t + def.slowDur, f: FROST_SLOW[t.level - 1] };
+          }
+        }
+        S.fx.push({ k: "ring", x: cc.x, y: cc.y, r0: 0.2, r1: r, color: def.color, life: 0.35, max: 0.35 });
+        continue;
+      }
+
+      const inR = creeps.filter(c => canHit(c, KIND[t.type]) && Math.hypot(c.x - cc.x, c.y - cc.y) <= r);
+      if (inR.length === 0) { t.cd = 0.1; continue; }
+      t.cd = cdOf(t);
+
+      if (t.type === "pulse") {
+        sfx("pulse", 150);
+        // one shot's total damage is split evenly between every creep in range
+        const each = dmgOf(t) / inR.length;
+        for (const c of inR) shoot(t, c, each, false, "energy");
+        S.fx.push({ k: "ring", x: cc.x, y: cc.y, r0: 0.1, r1: r, color: def.color, life: 0.3, max: 0.3 });
+        continue;
+      }
+
+      const target = inR.reduce((a, b) => (b.fv < a.fv ? b : a));
+      if (t.type === "mortar") {
+        sfx("mortar", 150);
+        S.shells.push({ t0: S.t, at: S.t + MORTAR_FLIGHT, x1: cc.x, y1: cc.y, x2: target.x, y2: target.y, dmg: dmgOf(t), splash: def.splash, color: def.color, src: t });
+      } else {
+        sfx(t.type, 70);
+        shoot(t, target, dmgOf(t), false, KIND[t.type]);
+        if (t.type === "railgun") {
+          // a single flash of a ray: a thick coloured line with a bright core
+          S.fx.push({ k: "line", x1: cc.x, y1: cc.y, x2: target.x, y2: target.y, color: def.color, w: 0.22, life: 0.2, max: 0.2 });
+          S.fx.push({ k: "line", x1: cc.x, y1: cc.y, x2: target.x, y2: target.y, color: "#ffffff", w: 0.07, life: 0.2, max: 0.2 });
+        } else {
+          S.fx.push({ k: "line", x1: cc.x, y1: cc.y, x2: target.x, y2: target.y, color: def.color, life: 0.1, max: 0.1 });
+        }
+      }
+    }
+  }
+
+  function placeError(type, x, y) {
+    if (!inb(x, y)) return "Off the map";
+    const i = idx(x, y);
+    if (terrain[i] === "wall") return "Walls can't be built on";
+    if (terrain[i] !== "floor") return "Entrances and exits can't be built on";
+    if (S.towerAt.has(i)) return "A tower is already here";
+    if (S.creeps.some(c => c.alive && Math.floor(c.x) === x && Math.floor(c.y) === y)) return "A creep is standing there";
+    if (S.gold < TOWERS[type].cost) return "Not enough gold";
+    if (type === "beacon") {
+      // a new Beacon joins every adjacent group; if the total would pass the link cap, it's blocked
+      const seen = new Set();
+      for (const [dx, dy] of DIRS) {
+        const o = S.towerAt.get(idx(x + dx, y + dy));
+        if (o && o.type === "beacon") for (const g of beaconGroup(o)) seen.add(g.id);
+      }
+      if (seen.size >= BEACON_MAX_LINK) return "That Laser set is already full";
+    }
+    S.towerAt.set(i, { id: -1 });
+    const ok = routeExists();
+    S.towerAt.delete(i);
+    if (!ok) return "That would block the route";
+    return null;
+  }
+
+  function placeTower(type, x, y) {
+    const err = placeError(type, x, y);
+    if (err) { flash(err); sfx("deny"); return false; }
+    const def = TOWERS[type];
+    const t = { id: ++nid, type, x, y, level: 1, spent: def.cost, cd: 0 };
+    S.gold -= def.cost;
+    S.towers.push(t);
+    S.towerAt.set(idx(x, y), t);
+    S.dirty = true;
+    sfx("place");
+    return true;
+  }
+
+  // level 2 costs 1.5x, level 3 costs 2.5x, level 4 costs 6x the tower's base cost
+  const UPGRADE_MULT = [1.5, 2.5, 6];
+  function upgradeCost(t) {
+    if (t.level >= 4) return 0;
+    const d = TOWERS[t.type];
+    return Math.round((d.upgBase ?? d.cost) * UPGRADE_MULT[t.level - 1]);
+  }
+
+  function upgradeTower(t) {
+    if (t.level >= 4) return;
+    const cost = upgradeCost(t);
+    if (S.gold < cost) { flash("Not enough gold to upgrade"); return; }
+    S.gold -= cost; t.spent += cost; t.level++;
+    sfx("upgrade");
+  }
+
+  function sellTower(t) {
+    const refund = Math.floor(t.spent * SELL_REFUND);
+    S.gold += refund;
+    S.towers = S.towers.filter(o => o !== t);
+    S.towerAt.delete(idx(t.x, t.y));
+    S.dirty = true;
+    S.selTower = null;
+    flash("Sold for " + refund + " gold");
+    sfx("sell");
+  }
+
+  // ---------- waves ----------
+  function checkWaves() {
+    for (let w = 1; w <= S.wave; w++) {
+      if (S.cleared[w]) continue;
+      if (S.pending[w] === 0 && S.alive[w] === 0) {
+        S.cleared[w] = true;
+        const bonus = Math.round(w * 2.5 + 10);
+        S.gold += bonus;
+        flash("Wave " + w + " cleared. +" + bonus + " gold");
+        sfx("clear");
+        if (w === MAX_WAVE) S.over = "win";
+        else if (w === S.wave && S.nextIn === null) S.nextIn = PREP_TIME;
+      }
+    }
+  }
+
+  // ---------- effects ----------
+  function spark(x, y, color) {
+    S.fx.push({ k: "ring", x, y, r0: 0.05, r1: 0.45, color, life: 0.35, max: 0.35 });
+  }
+
+  // ---------- simulation step ----------
+  function step(dt) {
+    if (S.dirty) computeField();
+
+    S.decayAcc += dt;
+    if (S.decayAcc >= 0.25) {
+      const f = Math.pow(HEAT_DECAY, S.decayAcc);
+      for (let i = 0; i < S.heat.length; i++) S.heat[i] *= f;
+      S.decayAcc = 0;
+      S.dirty = true;
+    }
+
+    S.t += dt;
+    while (S.spawns.length && S.spawns[0].t <= S.t) {
+      const s = S.spawns.shift();
+      spawnCreep(s.type, s.wave);
+    }
+
+    if (S.nextIn !== null) {
+      S.nextIn -= dt;
+      if (S.nextIn <= 0) startWave();
+    } else if (S.wave > 0 && S.wave < MAX_WAVE && S.t - S.waveStart[S.wave] > WAVE_TIMEOUT) {
+      S.nextIn = 0;
+    }
+
+    for (const c of S.creeps) if (c.alive) moveCreep(c, dt);
+    updateTowers(dt);
+    // mortar shells land after their flight time and splash at the spot they were aimed at
+    S.shells = S.shells.filter(s => {
+      if (S.t < s.at) return true;
+      for (const c of aliveCreeps()) if (Math.hypot(c.x - s.x2, c.y - s.y2) <= s.splash) shoot(s.src, c, s.dmg, true, "proj");
+      S.fx.push({ k: "ring", x: s.x2, y: s.y2, r0: 0.1, r1: s.splash, color: s.color, life: 0.3, max: 0.3 });
+      return false;
+    });
+    checkWaves();
+
+    S.creeps = S.creeps.filter(c => c.alive);
+    S.fx = S.fx.filter(f => (f.life -= dt) > 0);
+    if (S.lives <= 0 && !S.over) S.over = "lose";
+  }
+
+  // ---------- rendering ----------
+  const canvas = document.getElementById("board");
+  let ctx = canvas.getContext("2d");
+  let dpr = 1;
+
+  function sizeCanvas() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = innerWidth * dpr;
+    canvas.height = innerHeight * dpr;
+    clampCam();
+  }
+
+  // ---------- camera: pan, zoom, momentum ----------
+  // The map is drawn above the tower tray. cam.z is screen pixels per tile; (cam.x, cam.y) is the screen
+  // position of the map's top-left corner. vel is the coasting speed after a flick, in pixels per second.
+  const SIDE_W = 72;
+  const trayLeft = () => innerWidth - SIDE_W; // a drop past this x is over the tower column
+  let cam = { z: 24, x: 0, y: 0 }, vel = { x: 0, y: 0 };
+  const viewW = () => innerWidth;
+  const viewH = () => innerHeight;
+  // the smallest zoom covers the whole play area, so there is never blank space on screen
+  const coverZoom = () => Math.max(viewW() / W, viewH() / H);
+  const PAD = 80; // side margin in screen px, so the map can be pulled past the left and right edges
+  const PAD_Y = Math.round(PAD * 0.2); // top and bottom margin: 20% of the side margin
+  function clampCam() {
+    const vw = viewW(), vh = viewH(), mw = W * cam.z, mh = H * cam.z;
+    cam.x = mw <= vw - 2 * PAD ? (vw - mw) / 2 : Math.min(PAD, Math.max(vw - PAD - mw, cam.x));
+    cam.y = mh <= vh - 2 * PAD_Y ? (vh - mh) / 2 : Math.min(PAD_Y, Math.max(vh - PAD_Y - mh, cam.y));
+  }
+  // zoom so the screen point (sx, sy) stays over the same tile
+  function setZoom(sx, sy, z) {
+    const lo = coverZoom();
+    z = Math.max(lo, Math.min(lo * 3, z));
+    const tx = (sx - cam.x) / cam.z, ty = (sy - cam.y) / cam.z;
+    cam.z = z;
+    cam.x = sx - tx * z;
+    cam.y = sy - ty * z;
+    clampCam();
+  }
+  // each match starts zoomed in on the entrance
+  function focusEntrance() {
+    cam.z = coverZoom();
+    cam.x = viewW() / 2 - (ENT.x + 0.5) * cam.z;
+    cam.y = viewH() / 2 - (ENT.y + 0.5) * cam.z;
+    vel = { x: 0, y: 0 };
+    clampCam();
+  }
+  // after a flick the map keeps sliding and slows down
+  function coast(dt) {
+    if (pointers.size) return;
+    if (Math.hypot(vel.x, vel.y) < 4) { vel = { x: 0, y: 0 }; return; }
+    cam.x += vel.x * dt;
+    cam.y += vel.y * dt;
+    const k = Math.pow(0.04, dt); // keeps 4% of the speed each second
+    vel.x *= k;
+    vel.y *= k;
+    clampCam();
+  }
+  // the card sits centred above the selected tower, or below it when there is no room above
+  function positionTcard() {
+    const el = els.tcard;
+    if (!S.selTower) {
+      el.hidden = !statsKey;
+      el.classList.toggle("stats", !!statsKey);
+      if (statsKey) {
+        // sits just left of the tower column, so the towers stay tappable
+        const w = el.offsetWidth;
+        el.style.transform = "translate(" + Math.round(trayLeft() - w - 8) + "px,44px)";
+      }
+      return;
+    }
+    el.classList.remove("stats");
+    el.hidden = false;
+    const t = S.selTower;
+    const cx = cam.x + (t.x + 0.5) * cam.z, top = cam.y + t.y * cam.z;
+    const w = el.offsetWidth, h = el.offsetHeight;
+    const x = Math.max(8, Math.min(viewW() - w - 8, cx - w / 2));
+    let y = top - h - 10;
+    if (y < 48) y = top + cam.z + 10;
+    y = Math.max(8, Math.min(y, viewH() - h - 8));
+    el.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
+  }
+
+  function draw() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = "#0d1322";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // world space: one unit is one tile, scaled and shifted by the camera
+    ctx.setTransform(dpr * cam.z, 0, 0, dpr * cam.z, dpr * cam.x, dpr * cam.y);
+
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = idx(x, y), tt = terrain[i];
+      if (tt === "wall") {
+        ctx.fillStyle = "#3b4a6b";
+        ctx.fillRect(x, y, 1, 1);
+        ctx.fillStyle = "#4d5f84";
+        ctx.fillRect(x + 0.06, y + 0.06, 0.88, 0.88);
+        continue;
+      }
+      ctx.fillStyle = tt === "entrance" ? "#123a2b" : tt === "exit" ? "#3d1822" : "#141c2e";
+      ctx.fillRect(x, y, 1, 1);
+      if (tt === "floor" && S.heat[i] > 0) {
+        ctx.fillStyle = "rgba(248,113,113," + Math.min(0.55, S.heat[i] / HEAT_MAX * 0.55).toFixed(3) + ")";
+        ctx.fillRect(x, y, 1, 1);
+      }
+      ctx.strokeStyle = "rgba(255,255,255,0.04)";
+      ctx.lineWidth = 0.03;
+      ctx.strokeRect(x, y, 1, 1);
+    }
+
+    ctx.font = "0.3px Inter, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#6ee7a7"; ctx.fillText("IN", ENT.x + 0.5, ENT.y + 0.5);
+    ctx.fillStyle = "#fca5a5"; ctx.fillText("OUT", EXT.x + 0.5, EXT.y + 0.5);
+
+    // beacon links
+    ctx.strokeStyle = "rgba(250,204,21,0.5)";
+    ctx.lineWidth = 0.08;
+    for (const t of S.towers) {
+      if (t.type !== "beacon") continue;
+      for (const [dx, dy] of [[1, 0], [0, 1]]) {
+        const o = S.towerAt.get(idx(t.x + dx, t.y + dy));
+        if (o && o.type === "beacon") {
+          ctx.beginPath();
+          ctx.moveTo(t.x + 0.5, t.y + 0.5);
+          ctx.lineTo(o.x + 0.5, o.y + 0.5);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // beams: one per Beacon group, from the closest Beacon to its target. Semi-transparent and short-lived.
+    for (const t of S.towers) {
+      const b = t.beam;
+      if (!b || S.t - b.t > 0.1) continue;
+      const gc = center(t);
+      ctx.strokeStyle = "rgba(250,204,21,0.35)";
+      ctx.lineWidth = b.w;
+      ctx.beginPath(); ctx.moveTo(gc.x, gc.y); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+    }
+
+    // full beacon sets (BEACON_MAX_LINK linked) get a solid yellow border around the whole group
+    const outlined = new Set();
+    for (const t of S.towers) {
+      if (t.type !== "beacon" || outlined.has(t.id)) continue;
+      const group = beaconGroup(t);
+      group.forEach(g => outlined.add(g.id));
+      if (group.length < BEACON_MAX_LINK) continue;
+      const set = group.slice(0, BEACON_MAX_LINK);
+      const keys = new Set(set.map(g => g.x + "," + g.y));
+      const has = (x, y) => keys.has(x + "," + y);
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 0.09;
+      ctx.beginPath();
+      for (const g of set) {
+        const x = g.x, y = g.y, e = 0.04;
+        if (!has(x, y - 1)) { ctx.moveTo(x + e, y + e); ctx.lineTo(x + 1 - e, y + e); }
+        if (!has(x, y + 1)) { ctx.moveTo(x + e, y + 1 - e); ctx.lineTo(x + 1 - e, y + 1 - e); }
+        if (!has(x - 1, y)) { ctx.moveTo(x + e, y + e); ctx.lineTo(x + e, y + 1 - e); }
+        if (!has(x + 1, y)) { ctx.moveTo(x + 1 - e, y + e); ctx.lineTo(x + 1 - e, y + 1 - e); }
+      }
+      ctx.stroke();
+    }
+
+    // range preview: a held tile on touch, or the hovered tile on desktop with a tower picked
+    const pv = S.preview || (S.selType && S.hover && { x: S.hover.x, y: S.hover.y, r: TOWERS[S.selType].range, ok: !placeError(S.selType, S.hover.x, S.hover.y) });
+    if (pv && pv.ghost && inb(pv.x, pv.y)) {
+      ctx.globalAlpha = 0.5;
+      drawTowerShape(pv.ghost, pv.x, pv.y, TOWERS[pv.ghost].color);
+      ctx.globalAlpha = 1;
+    }
+    if (pv) {
+      ctx.strokeStyle = pv.color || (pv.ok ? "rgba(74,222,128,0.6)" : "rgba(248,113,113,0.5)");
+      ctx.lineWidth = 0.05;
+      ctx.beginPath();
+      ctx.arc(pv.x + 0.5, pv.y + 0.5, pv.r, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (S.selTower) {
+      const t = S.selTower, cc = center(t);
+      ctx.strokeStyle = "rgba(255,181,71,0.6)";
+      ctx.lineWidth = 0.05;
+      ctx.beginPath();
+      ctx.arc(cc.x, cc.y, rangeOf(t), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // towers
+    for (const t of S.towers) drawTower(t);
+
+    // hover ghost
+    if (S.selType && S.hover && inb(S.hover.x, S.hover.y)) {
+      ctx.globalAlpha = 0.45;
+      drawTowerShape(S.selType, S.hover.x, S.hover.y, TOWERS[S.selType].color);
+      ctx.globalAlpha = 1;
+    }
+
+    // creeps
+    for (const c of S.creeps) if (c.alive) drawCreep(c);
+
+    // mortar shells in flight: a dot that arcs from the tower to its aim point
+    for (const s of S.shells) {
+      const p = Math.min(1, Math.max(0, (S.t - s.t0) / (s.at - s.t0)));
+      const x = s.x1 + (s.x2 - s.x1) * p, y = s.y1 + (s.y2 - s.y1) * p - Math.sin(p * Math.PI) * 0.6;
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = s.color;
+      ctx.beginPath(); ctx.arc(x, y, 0.09, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // effects
+    for (const f of S.fx) {
+      const a = Math.max(0, f.life / f.max);
+      ctx.globalAlpha = a;
+      if (f.k === "line") {
+        ctx.strokeStyle = f.color; ctx.lineWidth = f.w || 0.06;
+        ctx.beginPath(); ctx.moveTo(f.x1, f.y1); ctx.lineTo(f.x2, f.y2); ctx.stroke();
+      } else {
+        const p = 1 - a;
+        ctx.strokeStyle = f.color; ctx.lineWidth = 0.05;
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r0 + (f.r1 - f.r0) * p, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawTowerShape(type, x, y, color, level = 1) {
+    const cx = x + 0.5, cy = y + 0.5;
+    ctx.fillStyle = "#1f2940";
+    ctx.fillRect(x + 0.08, y + 0.08, 0.84, 0.84);
+    if (level > 1) {
+      // upgraded towers take on their own colour, more strongly at each level
+      const base = ctx.globalAlpha;
+      ctx.globalAlpha = base * 0.2 * (level - 1);
+      ctx.fillStyle = color;
+      ctx.fillRect(x + 0.08, y + 0.08, 0.84, 0.84);
+      ctx.globalAlpha = base;
+    }
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 0.07;
+    ctx.beginPath();
+    if (type === "dart") {
+      ctx.moveTo(cx, cy - 0.26); ctx.lineTo(cx + 0.22, cy + 0.18); ctx.lineTo(cx - 0.22, cy + 0.18); ctx.closePath(); ctx.fill();
+    } else if (type === "mortar") {
+      ctx.arc(cx, cy, 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.moveTo(cx, cy); ctx.lineTo(cx + 0.16, cy - 0.22); ctx.stroke();
+    } else if (type === "railgun") {
+      ctx.moveTo(cx - 0.3, cy); ctx.lineTo(cx + 0.3, cy); ctx.stroke();
+      ctx.arc(cx, cy, 0.1, 0, Math.PI * 2); ctx.fill();
+    } else if (type === "frost") {
+      for (let k = 0; k < 3; k++) {
+        const a = k * Math.PI / 3;
+        ctx.moveTo(cx - Math.cos(a) * 0.26, cy - Math.sin(a) * 0.26);
+        ctx.lineTo(cx + Math.cos(a) * 0.26, cy + Math.sin(a) * 0.26);
+      }
+      ctx.stroke();
+    } else if (type === "beacon") {
+      ctx.moveTo(cx, cy - 0.27); ctx.lineTo(cx + 0.2, cy); ctx.lineTo(cx, cy + 0.27); ctx.lineTo(cx - 0.2, cy); ctx.closePath(); ctx.fill();
+    } else if (type === "pulse") {
+      ctx.arc(cx, cy, 0.24, 0, Math.PI * 2); ctx.stroke();
+      ctx.arc(cx, cy, 0.12, 0, Math.PI * 2); ctx.fill();
+    } else if (type === "aura") {
+      ctx.beginPath(); ctx.moveTo(cx, cy - 0.3); ctx.lineTo(cx + 0.3, cy); ctx.lineTo(cx, cy + 0.3); ctx.lineTo(cx - 0.3, cy); ctx.closePath(); ctx.fill();
+    }
+  }
+
+  function drawTower(t) {
+    ctx.globalAlpha = S.t < (t.stun || 0) ? 0.4 : 1;
+    drawTowerShape(t.type, t.x, t.y, TOWERS[t.type].color, t.level);
+    ctx.fillStyle = "#e7ecf5";
+    for (let k = 0; k < t.level; k++) ctx.fillRect(t.x + 0.12 + k * 0.1, t.y + 0.82, 0.07, 0.07);
+    if (S.selTower === t) {
+      ctx.strokeStyle = "#ffb547"; ctx.lineWidth = 0.05;
+      ctx.strokeRect(t.x + 0.03, t.y + 0.03, 0.94, 0.94);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawCreep(c) {
+    const d = c.def, r = d.r;
+    ctx.globalAlpha = d.ghostly ? 0.55 : 1;
+    ctx.fillStyle = d.color;
+    if (c.bodies) {
+      c.bodies.forEach((h, i) => {
+        if (h <= 0) return;
+        const a = i / c.bodies.length * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(c.x + Math.cos(a) * 0.15, c.y + Math.sin(a) * 0.15, r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else {
+      ctx.beginPath();
+      if (c.type === "brute") {
+        ctx.rect(c.x - r, c.y - r, r * 2, r * 2);
+      } else if (c.type === "runner") {
+        ctx.moveTo(c.x, c.y - r * 1.3); ctx.lineTo(c.x + r, c.y + r); ctx.lineTo(c.x - r, c.y + r); ctx.closePath();
+      } else if (c.type === "ghost") {
+        ctx.moveTo(c.x, c.y - r * 1.4); ctx.lineTo(c.x + r * 1.2, c.y); ctx.lineTo(c.x, c.y + r * 1.4); ctx.lineTo(c.x - r * 1.2, c.y); ctx.closePath();
+      } else if (c.type === "reflect") {
+        for (let k = 0; k < 6; k++) {
+          const a = k * Math.PI / 3, px = c.x + Math.cos(a) * r * 1.2, py = c.y + Math.sin(a) * r * 1.2;
+          if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+        }
+        ctx.closePath();
+      } else {
+        ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+    if (c.type === "reflect") {
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 0.04;
+      ctx.beginPath(); ctx.arc(c.x - r * 0.3, c.y - r * 0.3, r * 0.4, Math.PI * 1.1, Math.PI * 1.5); ctx.stroke();
+    }
+    if (c.type === "shield") {
+      ctx.strokeStyle = "#1e40af"; ctx.lineWidth = 0.05;
+      ctx.beginPath(); ctx.arc(c.x, c.y, r + 0.06, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (slowFactor(c) < 1) {
+      ctx.strokeStyle = "rgba(103,232,249,0.8)"; ctx.lineWidth = 0.04;
+      ctx.beginPath(); ctx.arc(c.x, c.y, r + 0.12, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (c.bodies) {
+      // only the body being attacked (the first one still alive) shows a bar
+      const front = c.bodies.findIndex(h => h > 0);
+      if (front >= 0) {
+        const w = 0.5, frac = Math.max(0, c.bodies[front] / c.bodyMax);
+        ctx.fillStyle = 'rgba(0,0,0,0.5)';
+        ctx.fillRect(c.x - w / 2, c.y - r - 0.14, w, 0.06);
+        ctx.fillStyle = '#4ade80';
+        ctx.fillRect(c.x - w / 2, c.y - r - 0.14, w * frac, 0.06);
+      }
+    } else if (c.hp < c.maxHp) {
+      const w = 0.5, frac = Math.max(0, c.hp / c.maxHp);
+      ctx.fillStyle = "rgba(0,0,0,0.5)";
+      ctx.fillRect(c.x - w / 2, c.y - r - 0.14, w, 0.06);
+      ctx.fillStyle = frac > 0.5 ? "#4ade80" : frac > 0.25 ? "#facc15" : "#f87171";
+      ctx.fillRect(c.x - w / 2, c.y - r - 0.14, w * frac, 0.06);
+    }
+  }
+
+  // ---------- UI ----------
+  const $ = id => document.getElementById(id);
+  const els = {
+    gold: $("gold"), lives: $("lives"), wave: $("wave"), next: $("next"),
+    home: $("home"), confirm: $("confirm"), startBtn: $("startBtn"), homeBtn: $("homeBtn"), leaveBtn: $("leaveBtn"), stayBtn: $("stayBtn"), homeGuides: $("homeGuides"), mapPrev: $("mapPrev"), mapNext: $("mapNext"), maps: $("maps"), howBtn: $("howBtn"), howPanel: $("howPanel"), howClose: $("howClose"),
+    call: $("callBtn"), speed: $("speedBtn"), mute: $("muteBtn"), menuBtn: $("menuBtn"), menu: $("menu"), resetItem: $("resetItem"), backItem: $("backItem"), towers: $("towers"), info: $("info"),
+    msg: $("msg"), tcard: $("tcard"), overlay: $("overlay"), ovTitle: $("ovTitle"), ovText: $("ovText"), again: $("again"),
+  };
+  // ---------- sound: short synthesized blips, no audio files ----------
+  let audioCtx = null, muted = false;
+  try { muted = localStorage.getItem("waveover-muted") === "1"; } catch (_) {}
+  function audio() {
+    if (!audioCtx) {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      audioCtx = new C();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+  function tone(freq, dur, type, vol, slideTo, delay) {
+    const a = audio();
+    if (!a) return;
+    const t0 = a.currentTime + (delay || 0);
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type || "square";
+    o.frequency.setValueAtTime(freq, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(vol || 0.08, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(a.destination);
+    o.start(t0);
+    o.stop(t0 + dur + 0.02);
+  }
+  const SFX = {
+    place: () => tone(520, 0.08, "square", 0.06, 780),
+    upgrade: () => { tone(440, 0.09, "triangle", 0.1); tone(660, 0.12, "triangle", 0.1, null, 0.08); },
+    sell: () => tone(420, 0.15, "triangle", 0.1, 220),
+    deny: () => tone(180, 0.12, "sawtooth", 0.05),
+    wave: () => { tone(330, 0.15, "sawtooth", 0.05); tone(440, 0.2, "sawtooth", 0.05, null, 0.15); },
+    clear: () => { tone(660, 0.1, "triangle", 0.1); tone(880, 0.1, "triangle", 0.1, null, 0.1); tone(1320, 0.2, "triangle", 0.1, null, 0.2); },
+    leak: () => tone(200, 0.35, "square", 0.08, 60),
+    boom: () => tone(120, 0.3, "sawtooth", 0.12, 40),
+    lose: () => { tone(400, 0.3, "triangle", 0.1, 200); tone(200, 0.5, "triangle", 0.1, 100, 0.3); },
+    dart: () => tone(900, 0.05, "square", 0.025, 500),
+    railgun: () => { tone(1500, 0.18, "sawtooth", 0.04, 200); tone(120, 0.1, "square", 0.04, 60); },
+    mortar: () => tone(180, 0.2, "triangle", 0.06, 70),
+    pulse: () => tone(300, 0.15, "sine", 0.05, 600),
+    frost: () => tone(1200, 0.12, "sine", 0.02, 1800),
+    beacon: () => tone(260, 0.1, "sawtooth", 0.015, 300),
+    win: () => { tone(523, 0.15, "triangle", 0.1); tone(659, 0.15, "triangle", 0.1, null, 0.15); tone(784, 0.3, "triangle", 0.1, null, 0.3); },
+  };
+  const lastSfx = {};
+  function sfx(name, gap) {
+    if (muted || !SFX[name]) return;
+    const now = performance.now();
+    if (gap && now - (lastSfx[name] || 0) < gap) return;
+    lastSfx[name] = now;
+    try { SFX[name](); } catch (_) {}
+  }
+  function setMuted(m) {
+    muted = m;
+    try { localStorage.setItem("waveover-muted", m ? "1" : "0"); } catch (_) {}
+    els.mute.textContent = m ? "Sound off" : "Sound on";
+  }
+  els.mute.addEventListener("click", () => setMuted(!muted));
+  setMuted(muted);
+
+  let msgTimer = null;
+  function flash(text) {
+    els.msg.textContent = text;
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(() => { if (els.msg.textContent === text) els.msg.textContent = ""; }, 3000);
+  }
+
+  const towerBtns = {};
+  const TOWER_ICON = {
+    dart: c => '<polygon points="12,3 20.5,19 3.5,19" fill="' + c + '"/>',
+    mortar: c => '<circle cx="12" cy="13" r="6" fill="' + c + '"/><line x1="12" y1="13" x2="18" y2="6" stroke="' + c + '" stroke-width="2.5" stroke-linecap="round"/>',
+    railgun: c => '<g stroke="' + c + '" stroke-width="2"><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></g><circle cx="12" cy="12" r="3" fill="' + c + '"/>',
+    frost: c => '<g stroke="' + c + '" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="3" x2="12" y2="21"/><line x1="4.2" y1="7.5" x2="19.8" y2="16.5"/><line x1="4.2" y1="16.5" x2="19.8" y2="7.5"/></g>',
+    beacon: c => '<polygon points="12,2 21,12 12,22 3,12" fill="' + c + '"/>',
+    pulse: c => '<circle cx="12" cy="12" r="9" fill="none" stroke="' + c + '" stroke-width="2.5"/><circle cx="12" cy="12" r="4.5" fill="' + c + '"/>',
+    aura: c => '<path d="M12 2 L14.2 9.8 L22 12 L14.2 14.2 L12 22 L9.8 14.2 L2 12 L9.8 9.8 Z" fill="' + c + '"/>',
+  };
+  function buildTowerButtons() {
+    els.towers.innerHTML = "";
+    TOWER_ORDER.forEach((key, i) => {
+      const def = TOWERS[key];
+      const b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + TOWER_ICON[key](def.color) + '</svg><span>' + def.name + '</span><span class="c">' + def.cost + 'g</span>';
+      b.dataset.key = key;
+      els.towers.appendChild(b);
+      towerBtns[key] = b;
+    });
+    els.towers.addEventListener("pointerdown", trayDown);
+    els.towers.addEventListener("pointermove", trayMove);
+    els.towers.addEventListener("pointerup", trayUp);
+    els.towers.addEventListener("pointercancel", trayUp);
+  }
+
+  // a tray tower's stats are shown after a second tap on it; a third tap deselects it
+  let statsKey = null;
+  function selectType(key) {
+    S.selTower = null;
+    if (S.selType === key && statsKey !== key) statsKey = key;
+    else if (S.selType === key) { statsKey = null; S.selType = null; }
+    else { statsKey = null; S.selType = key; S.lastType = key; }
+    renderInfo(true);
+  }
+
+  let infoKey = "";
+  function renderInfo(force) {
+    if (S.selType !== statsKey) statsKey = null;
+    els.tcard.hidden = !S.selTower && !statsKey;
+    let key, html;
+    if (S.selTower) {
+      const t = S.selTower, def = TOWERS[t.type];
+      key = "t" + t.id + ":" + t.level;
+      if (force || key !== infoKey) {
+        infoKey = key;
+        const ucost = upgradeCost(t);
+        html = '<div class="big" style="font-size:16px;margin-bottom:6px">' + def.name + ' · level ' + t.level + '</div>' +
+          '<dl><dt>Damage</dt><dd>' + Math.round(dmgOf(t)) + '</dd>' +
+          '<dt>Range</dt><dd>' + rangeOf(t).toFixed(1) + ' tiles</dd>' +
+          '<dt>Invested</dt><dd>' + t.spent + ' gold</dd></dl>' +
+          '<div class="row"><button id="upBtn" type="button"></button><button id="sellBtn" type="button"></button></div>';
+        els.info.className = "info";
+        els.info.innerHTML = html;
+        $("upBtn").addEventListener("click", () => { if (S.selTower) { upgradeTower(S.selTower); renderInfo(true); } });
+        $("sellBtn").addEventListener("click", () => { if (S.selTower) { sellTower(S.selTower); renderInfo(true); } });
+      }
+      const up = $("upBtn"), sell = $("sellBtn");
+      if (up) {
+        const ucost = upgradeCost(t);
+        up.textContent = t.level >= 4 ? "Max level" : "Upgrade · " + ucost;
+        up.disabled = t.level >= 4 || S.gold < ucost || isPaused();
+      }
+      if (sell) {
+        sell.textContent = "Sell · " + Math.floor(t.spent * SELL_REFUND);
+        sell.disabled = isPaused();
+      }
+    } else if (statsKey) {
+      key = "s" + statsKey;
+      if (force || key !== infoKey) {
+        infoKey = key;
+        const def = TOWERS[statsKey];
+        const dmgLine = def.dmg ? '<dt>Damage</dt><dd>' + def.dmg + '</dd>' : '';
+        const rateLine = def.dmg && !def.aura ? '<dt>Fires every</dt><dd>' + def.cd + ' s</dd>' : '';
+        els.info.className = "info";
+        els.info.innerHTML = '<div class="big" style="font-size:16px;margin-bottom:6px">' + def.name + '</div>' +
+          '<div>' + def.desc + '</div><dl style="margin-top:8px">' + dmgLine + rateLine +
+          '<dt>Range</dt><dd>' + def.range + ' tiles</dd><dt>Cost</dt><dd>' + def.cost + ' gold</dd></dl>' +
+          '<div class="muted">Tap again to deselect.</div>';
+      }
+    } else if (S.selType) {
+      key = "p" + S.selType;
+      if (force || key !== infoKey) {
+        infoKey = key;
+        const def = TOWERS[S.selType];
+        els.info.className = "info";
+        els.info.innerHTML = '<div class="big" style="font-size:16px;margin-bottom:6px">Place ' + def.name + '</div>' +
+          '<div>' + def.desc + '</div><div class="muted" style="margin-top:6px">Cost ' + def.cost + ' gold. Tap a tile to build. Hold to preview range.</div>';
+      }
+    } else {
+      key = "none";
+      if (force || key !== infoKey) {
+        infoKey = key;
+        els.info.className = "info muted";
+        els.info.textContent = "Pick a tower, then tap a tile. Tap a built tower to upgrade or sell it.";
+      }
+    }
+    TOWER_ORDER.forEach(k => towerBtns[k].classList.toggle("on", S.selType === k));
+  }
+
+  function hud() {
+    els.gold.textContent = S.gold;
+    els.lives.textContent = S.lives;
+    els.wave.textContent = S.wave;
+    if (S.over) {
+      els.next.textContent = S.over === "win" ? "Victory" : "Defeated";
+    } else if (S.nextIn !== null) {
+      els.next.textContent = "Wave " + (S.wave + 1) + " in " + Math.ceil(S.nextIn) + "s";
+    } else {
+      els.next.textContent = "Wave " + S.wave + " · " + (S.pending[S.wave] + S.alive[S.wave]) + " creeps left";
+    }
+    els.call.disabled = !!S.over || S.nextIn === null || S.wave >= MAX_WAVE || isPaused();
+    els.speed.textContent = S.speedMul + "× speed";
+    els.speed.classList.toggle("on", S.speedMul > 1);
+    renderInfo(false);
+    if (S.over && els.overlay.hidden) {
+      els.ovTitle.textContent = S.over === "win" ? "You held the maze" : "The exit was overrun";
+      els.ovText.textContent = S.over === "win"
+        ? "All 25 waves cleared with " + S.lives + " lives left."
+        : "You lost all your lives on wave " + S.wave + ".";
+      els.overlay.hidden = false;
+      sfx(S.over === "win" ? "win" : "lose");
+      els.again.focus();
+    }
+  }
+
+  // ---------- input ----------
+  // Board: a tap builds or selects. A tap and hold previews range; with a tower picked it shows a ghost you can
+  // drag. A drag pans, and a flick keeps the map moving. Two fingers pan and pinch zoom. The wheel zooms.
+  // Tray: a tap picks a tower; a drag up onto the board carries a ghost and builds where you let go.
+  const HOLD_MS = 350, MOVE_SLOP = 8, TRAY_LIFT = 70;
+  const pointers = new Map();
+  let gesture = null, holdTimer = null, lastPointer = "mouse", trayDrag = null;
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const toTile = (cx, cy) => ({ x: Math.floor((cx - cam.x) / cam.z), y: Math.floor((cy - cam.y) / cam.z) });
+
+  // the preview of a tower of this type on a tile: its range, whether it can go there, and the ghost to draw
+  function previewAt(type, x, y, ghost = S.selType ? type : null) {
+    S.preview = { x, y, r: TOWERS[type].range, ok: !placeError(type, x, y), ghost };
+  }
+  // range preview for a held tile. With a tower picked, a ghost of it appears; otherwise a built tower shows its range
+  function holdPreview(x, y) {
+    if (!inb(x, y)) return;
+    if (S.selType) { previewAt(S.selType, x, y); return; }
+    const t = S.towerAt.get(idx(x, y));
+    if (t) { S.preview = { x, y, r: rangeOf(t), ok: true, color: "rgba(255,181,71,0.6)" }; return; }
+    previewAt(S.lastType, x, y, null);
+  }
+
+  // a tap builds on an empty tile, or selects a built tower
+  function handleTap(x, y) {
+    if (S.over || isPaused() || !inb(x, y)) return;
+    const t = S.towerAt.get(idx(x, y));
+    if (t) { S.selTower = S.selTower === t ? null : t; S.selType = null; renderInfo(true); return; }
+    if (S.selType) {
+      if (placeTower(S.selType, x, y)) S.lastType = S.selType;
+      renderInfo(false);
+      return;
+    }
+    S.selTower = null;
+    renderInfo(true);
+  }
+
+  canvas.addEventListener("pointerdown", e => {
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    lastPointer = e.pointerType;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    clearTimeout(holdTimer);
+    vel = { x: 0, y: 0 }; // a touch stops a map that is still coasting
+    if (pointers.size === 1) {
+      gesture = { mode: "tap", sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, lt: performance.now(), vx: 0, vy: 0, held: false, tile: toTile(e.clientX, e.clientY) };
+      if (e.pointerType !== "mouse") {
+        holdTimer = setTimeout(() => {
+          if (gesture && gesture.mode === "tap" && !isPaused() && !S.over) { gesture.held = true; holdPreview(gesture.tile.x, gesture.tile.y); }
+        }, HOLD_MS);
+      }
+    } else {
+      // a second finger turns the gesture into a pinch, which is never a tap
+      S.preview = null;
+      const [a, b] = [...pointers.values()];
+      gesture = { mode: "pinch", d: dist(a, b), z: cam.z, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+    }
+  });
+
+  canvas.addEventListener("pointermove", e => {
+    if (!pointers.has(e.pointerId)) {
+      // hovering with no button held: desktop range preview
+      if (e.pointerType === "mouse" && !isPaused()) S.hover = toTile(e.clientX, e.clientY);
+      return;
+    }
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (!gesture) return;
+    if (gesture.mode === "pinch") {
+      const [a, b] = [...pointers.values()];
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      cam.x += mx - gesture.mx;
+      cam.y += my - gesture.my;
+      gesture.mx = mx;
+      gesture.my = my;
+      setZoom(mx, my, gesture.z * dist(a, b) / gesture.d);
+      return;
+    }
+    if (gesture.mode === "tap" && gesture.held && S.selType) {
+      // a held ghost follows the finger
+      const t = toTile(e.clientX, e.clientY);
+      previewAt(S.selType, t.x, t.y);
+      return;
+    }
+    if (gesture.mode === "tap" && Math.hypot(e.clientX - gesture.sx, e.clientY - gesture.sy) > MOVE_SLOP) {
+      gesture.mode = "pan";
+      clearTimeout(holdTimer);
+      S.preview = null;
+    }
+    if (gesture.mode === "pan") {
+      const now = performance.now(), dtm = Math.max(1, now - gesture.lt);
+      const dx = e.clientX - gesture.lx, dy = e.clientY - gesture.ly;
+      cam.x += dx;
+      cam.y += dy;
+      clampCam();
+      // a running speed in pixels per second, so a flick can coast after release
+      gesture.vx = 0.6 * gesture.vx + 0.4 * dx / dtm * 1000;
+      gesture.vy = 0.6 * gesture.vy + 0.4 * dy / dtm * 1000;
+      gesture.lt = now;
+    }
+    gesture.lx = e.clientX;
+    gesture.ly = e.clientY;
+  });
+
+  function endPointer(e) {
+    if (!pointers.delete(e.pointerId)) return;
+    if (pointers.size === 0) {
+      clearTimeout(holdTimer);
+      if (gesture && gesture.mode === "tap" && e.type === "pointerup" && !gesture.held) handleTap(gesture.tile.x, gesture.tile.y);
+      // a pan that was still moving when the finger lifted keeps going
+      if (gesture && gesture.mode === "pan" && performance.now() - gesture.lt < 90) vel = { x: gesture.vx, y: gesture.vy };
+      S.preview = null;
+      gesture = null;
+    } else if (gesture && gesture.mode === "pinch") {
+      // one finger left after a pinch keeps panning, but never taps
+      const p = [...pointers.values()][0];
+      gesture = { mode: "pan", lx: p.x, ly: p.y, lt: performance.now(), vx: 0, vy: 0 };
+    }
+  }
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+  canvas.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") S.hover = null; });
+
+  canvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    setZoom(e.clientX, e.clientY, cam.z * Math.exp(-e.deltaY * 0.0015));
+  }, { passive: false });
+
+  canvas.addEventListener("contextmenu", e => {
+    e.preventDefault();
+    // a long press on touch also fires contextmenu, and it must not cancel the range preview
+    if (lastPointer !== "mouse") return;
+    S.selType = null; S.selTower = null;
+    renderInfo(true);
+  });
+
+  // ---------- tray: tap picks a tower, drag left onto the board to build ----------
+  function trayDown(e) {
+    const btn = e.target.closest("button[data-key]");
+    if (!btn || S.over || isPaused()) return;
+    try { els.towers.setPointerCapture(e.pointerId); } catch (_) {}
+    trayDrag = { key: btn.dataset.key, id: e.pointerId, sx: e.clientX, sy: e.clientY, drag: false };
+  }
+  function trayMove(e) {
+    if (!trayDrag || e.pointerId !== trayDrag.id) return;
+    const dx = e.clientX - trayDrag.sx, dy = e.clientY - trayDrag.sy;
+    // a mostly-leftward move starts a drag onto the board; up and down scroll the column
+    if (!trayDrag.drag && dx < -12 && Math.abs(dx) > Math.abs(dy)) trayDrag.drag = true;
+    if (!trayDrag.drag) return;
+    if (e.clientX > trayLeft()) { S.preview = null; return; }
+    const t = toTile(e.clientX - TRAY_LIFT, e.clientY);
+    previewAt(trayDrag.key, t.x, t.y, trayDrag.key);
+  }
+  function trayUp(e) {
+    if (!trayDrag || e.pointerId !== trayDrag.id) return;
+    const d = trayDrag;
+    trayDrag = null;
+    S.preview = null;
+    if (d.drag) {
+      if (e.type === "pointerup" && e.clientX <= trayLeft()) {
+        const t = toTile(e.clientX - TRAY_LIFT, e.clientY);
+        if (placeTower(d.key, t.x, t.y)) S.lastType = d.key;
+        renderInfo(false);
+      }
+    } else if (e.type === "pointerup") {
+      selectType(d.key);
+    }
+  }
+
+  function callWave() {
+    if (S.over || isPaused() || S.nextIn === null || S.wave >= MAX_WAVE) return;
+    startWave();
+  }
+  els.call.addEventListener("click", callWave);
+  els.speed.addEventListener("click", cycleSpeed);
+  els.again.addEventListener("click", () => { reset(); });
+
+  // in-game menu: opens on tap, closes on any tap outside it
+  els.menuBtn.addEventListener("click", e => { e.stopPropagation(); els.menu.hidden = !els.menu.hidden; });
+  document.addEventListener("click", e => { if (!els.menu.contains(e.target)) els.menu.hidden = true; });
+  els.resetItem.addEventListener("click", () => { els.menu.hidden = true; reset(); });
+  els.backItem.addEventListener("click", () => {
+    els.menu.hidden = true;
+    if (S.t > 0 && !S.over) els.confirm.hidden = false; else showHome();
+  });
+  els.leaveBtn.addEventListener("click", showHome);
+  els.stayBtn.addEventListener("click", () => { els.confirm.hidden = true; });
+  els.homeBtn.addEventListener("click", showHome);
+  els.startBtn.addEventListener("click", startMatch);
+
+  // tower guide icons: render each tower with the same drawing code the board uses
+  function drawGuideIcons() {
+    const byName = {};
+    for (const k of Object.keys(TOWERS)) byName[TOWERS[k].name] = k;
+    const SIZE = 64;
+    for (const dt of document.querySelectorAll(".guide dt")) {
+      const key = byName[dt.textContent.trim()];
+      if (!key) continue;
+      const c = document.createElement("canvas");
+      c.width = SIZE; c.height = SIZE;
+      const g = c.getContext("2d");
+      g.setTransform(SIZE, 0, 0, SIZE, 0, 0);
+      const saved = ctx;
+      ctx = g;
+      try { drawTowerShape(key, 0, 0, TOWERS[key].color, 1); } finally { ctx = saved; }
+      const img = new Image();
+      img.src = c.toDataURL();
+      img.alt = "";
+      const old = dt.querySelector("svg");
+      if (old) old.replaceWith(img); else dt.prepend(img);
+    }
+  }
+
+  // ---------- home screen ----------
+  let atHome = true;
+  // transitions: the menu zooms away when a match starts and the board zooms in; going back fades the menu in
+  const MOTION_OK = () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const EASE_OUT = "cubic-bezier(.2,.7,.2,1)";
+  let homeOut = null; // the menu's fade-out while a match is starting
+  let boardOut = null; // the board's fade-out while going back to the menu
+  function showHome() {
+    atHome = true;
+    els.menu.hidden = true;
+    els.confirm.hidden = true;
+    els.overlay.hidden = true;
+    if (homeOut) { homeOut.cancel(); homeOut = null; }
+    if (boardOut) { boardOut.cancel(); boardOut = null; }
+    els.home.hidden = false;
+    els.home.style.pointerEvents = "";
+    if (MOTION_OK()) {
+      // the board fades away first, then the menu fades in over it
+      boardOut = document.querySelector(".board").animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(0.94)", opacity: 0 }], { duration: 240, easing: "ease-in", fill: "forwards" });
+      els.home.animate([{ transform: "scale(1.03)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 380, delay: 180, easing: EASE_OUT, fill: "backwards" });
+    }
+  }
+  function startMatch() {
+    atHome = false;
+    reset();
+    if (!MOTION_OK()) { els.home.hidden = true; return; }
+    els.home.style.pointerEvents = "none";
+    const out = els.home.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(1.12)", opacity: 0 }], { duration: 320, easing: "ease-in", fill: "forwards" });
+    homeOut = out;
+    out.onfinish = () => {
+      if (homeOut !== out) return; // the menu was reopened while this was fading
+      homeOut = null;
+      out.cancel();
+      els.home.hidden = true;
+      els.home.style.pointerEvents = "";
+    };
+    if (boardOut) { boardOut.cancel(); boardOut = null; }
+    document.querySelector(".board").animate([{ transform: "scale(0.9)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 420, easing: EASE_OUT });
+  }
+  function drawMapPreview(cv, rows) {
+    const g = cv.getContext("2d");
+    const cw = cv.width / W, ch = cv.height / H;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const c = (rows[y] || "").padEnd(W, "#")[x];
+      g.fillStyle = c === "#" ? "#3b4a6b" : c === "S" ? "#34d399" : c === "E" ? "#f87171" : "#141c2e";
+      g.fillRect(x * cw, y * ch, cw + 0.5, ch + 0.5);
+    }
+  }
+  function buildHome() {
+    // copy the in-game guides into the How to play panel, then draw the tower icons for them
+    for (const d of document.querySelectorAll("#menu details")) els.homeGuides.appendChild(d.cloneNode(true));
+    drawGuideIcons();
+    buildMapCards();
+  }
+  function buildMapCards() {
+    MAPS.forEach((m, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "mapcard";
+      b.dataset.i = i;
+      const cv = document.createElement("canvas");
+      cv.width = 240; cv.height = 160;
+      drawMapPreview(cv, m.rows);
+      const label = document.createElement("span");
+      label.textContent = m.name;
+      b.append(cv, label);
+      // tapping the map that is already selected starts the game on it
+      b.addEventListener("click", () => (i === mapIdx ? startMatch() : selectMap(i)));
+      els.maps.appendChild(b);
+    });
+    selectMap(0);
+  }
+  function selectMap(i) {
+    loadMap(i);
+    // selected map sits in the middle; the previous map peeks out on the left and the next on the right.
+    // Only these three show, and the list wraps around.
+    const n = MAPS.length;
+    const role = { [i]: "center" };
+    if (n >= 2) role[(i + 1) % n] = "right";
+    if (n >= 3) role[(i - 1 + n) % n] = "left";
+    for (const b of els.maps.children) {
+      const r = role[Number(b.dataset.i)];
+      b.classList.toggle("on", r === "center");
+      b.style.left = r === "left" ? "2%" : r === "right" ? "48%" : "25%";
+      b.style.zIndex = r === "center" ? "10" : r ? "5" : "0";
+      b.style.opacity = r ? "1" : "0";
+      b.style.pointerEvents = r ? "auto" : "none";
+    }
+  }
+
+  function stepMap(d) {
+    const n = MAPS.length;
+    selectMap((mapIdx + d + n) % n);
+  }
+  els.mapPrev.addEventListener("click", () => stepMap(-1));
+  els.mapNext.addEventListener("click", () => stepMap(1));
+  // How to play: the panel rises in, its list items follow one by one, and it drops away when closed
+  let howAnim = null;
+  function openHow() {
+    if (howAnim) { howAnim.cancel(); howAnim = null; }
+    els.howPanel.hidden = false;
+    if (!MOTION_OK()) return;
+    howAnim = els.howPanel.animate([{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "translateY(0)" }], { duration: 300, easing: EASE_OUT });
+    els.howPanel.querySelectorAll(".howto li").forEach((li, i) => {
+      li.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "translateY(0)" }], { duration: 300, delay: 120 + i * 60, easing: EASE_OUT, fill: "backwards" });
+    });
+  }
+  function closeHow() {
+    if (howAnim) { howAnim.cancel(); howAnim = null; }
+    if (!MOTION_OK() || els.howPanel.hidden) { els.howPanel.hidden = true; return; }
+    const out = els.howPanel.animate([{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(14px)" }], { duration: 200, easing: "ease-in", fill: "forwards" });
+    howAnim = out;
+    out.onfinish = () => { if (howAnim !== out) return; howAnim = null; out.cancel(); els.howPanel.hidden = true; };
+  }
+  els.howBtn.addEventListener("click", openHow);
+  els.howClose.addEventListener("click", closeHow);
+
+  // ---------- loop ----------
+  function reset() {
+    S = newState();
+    els.overlay.hidden = true;
+    infoKey = "";
+    focusEntrance();
+    computeField();
+    flash("Wave 1 in " + FIRST_PREP + " seconds. Build your defenses.");
+    renderInfo(true);
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (!S.over && !isPaused()) {
+      let rem = dt * S.speedMul;
+      while (rem > 0 && !S.over) { const h = Math.min(0.05, rem); step(h); rem -= h; }
+    }
+    coast(dt);
+    draw();
+    hud();
+    positionTcard();
+    requestAnimationFrame(frame);
+  }
+
+  sizeCanvas();
+  buildTowerButtons();
+  buildHome();
+  reset();
+  showHome();
+  requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
+  window.addEventListener("resize", sizeCanvas);
+})();
+</script>
+</body>
+</html>
