@@ -903,12 +903,12 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   let cam = { z: 24, x: 0, y: 0 }, vel = { x: 0, y: 0 };
   const viewW = () => innerWidth;
   const viewH = () => innerHeight;
-  // the smallest zoom fits the whole board left to right, with the side margin; top and bottom can be scrolled
+  // the smallest zoom fits the whole board between the small side margins, so it scales with any phone or window
   const fitZoom = () => (viewW() - 2 * PAD) / W;
   // the cover zoom fills the screen with no blank space; it is the start zoom and the base for the zoom-in limit
   const coverZoom = () => Math.max(viewW() / W, viewH() / H);
-  const PAD = 80; // side margin in screen px, so the map can be pulled past the left and right edges
-  const PAD_Y = Math.round(PAD * 0.2); // top and bottom margin: 20% of the side margin
+  const PAD = 72; // side margin in screen px, so the map can be pulled past the left and right edges
+  const PAD_Y = 16; // top and bottom margin in screen px
   function clampCam() {
     const vw = viewW(), vh = viewH(), mw = W * cam.z, mh = H * cam.z;
     cam.x = mw <= vw - 2 * PAD + 1 ? (vw - mw) / 2 : Math.min(PAD, Math.max(vw - PAD - mw, cam.x));
