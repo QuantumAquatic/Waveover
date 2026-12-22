@@ -903,19 +903,21 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   let cam = { z: 24, x: 0, y: 0 }, vel = { x: 0, y: 0 };
   const viewW = () => innerWidth;
   const viewH = () => innerHeight;
-  // the smallest zoom covers the whole play area, so there is never blank space on screen
+  // the smallest zoom fits the whole board left to right, with the side margin; top and bottom can be scrolled
+  const fitZoom = () => (viewW() - 2 * PAD) / W;
+  // the cover zoom fills the screen with no blank space; it is the start zoom and the base for the zoom-in limit
   const coverZoom = () => Math.max(viewW() / W, viewH() / H);
   const PAD = 80; // side margin in screen px, so the map can be pulled past the left and right edges
   const PAD_Y = Math.round(PAD * 0.2); // top and bottom margin: 20% of the side margin
   function clampCam() {
     const vw = viewW(), vh = viewH(), mw = W * cam.z, mh = H * cam.z;
-    cam.x = mw <= vw - 2 * PAD ? (vw - mw) / 2 : Math.min(PAD, Math.max(vw - PAD - mw, cam.x));
+    cam.x = mw <= vw - 2 * PAD + 1 ? (vw - mw) / 2 : Math.min(PAD, Math.max(vw - PAD - mw, cam.x));
     cam.y = mh <= vh - 2 * PAD_Y ? (vh - mh) / 2 : Math.min(PAD_Y, Math.max(vh - PAD_Y - mh, cam.y));
   }
   // zoom so the screen point (sx, sy) stays over the same tile
   function setZoom(sx, sy, z) {
-    const lo = coverZoom();
-    z = Math.max(lo, Math.min(lo * 3, z));
+    const lo = fitZoom(), hi = coverZoom() * 3;
+    z = Math.max(lo, Math.min(hi, z));
     const tx = (sx - cam.x) / cam.z, ty = (sy - cam.y) / cam.z;
     cam.z = z;
     cam.x = sx - tx * z;
