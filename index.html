@@ -96,20 +96,31 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 .layout{display:contents}
 .board{position:fixed;inset:0;z-index:1;pointer-events:none}
 #board{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;cursor:crosshair;pointer-events:auto;touch-action:none}
-.msg{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);margin:0;min-height:0;white-space:nowrap;text-shadow:0 1px 3px #000;font-size:13px;pointer-events:none;z-index:6}
+.msg{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);margin:0;min-height:0;white-space:nowrap;text-shadow:0 1px 3px #000;font-size:13px;pointer-events:none;z-index:6}
 
 /* mobile layout: full-width board, tower tray along the bottom, card above the selected tower */
-.dock{position:fixed;top:44px;right:0;bottom:0;width:72px;z-index:5;pointer-events:none;display:flex;flex-direction:column;padding:6px 0 6px 6px;background:none;border:0}
+.dock{position:fixed;top:44px;right:0;bottom:0;width:72px;z-index:5;pointer-events:none;display:flex;flex-direction:column;padding:2px 0 6px 6px;border:0}
+.dock::before{content:"";position:fixed;z-index:-1;top:0;right:0;bottom:0;width:72px;background:rgba(11,16,32,.86);border-left:1px solid var(--line);pointer-events:none}
 .dockleft > *{pointer-events:auto}
 #next{pointer-events:none}
 .dockleft{position:fixed;left:12px;bottom:12px;z-index:5;pointer-events:none;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px;max-width:calc(100vw - 88px);padding:0;background:none;border:0}
-.dockleft #next{order:-1;width:100%}
-.dockleft button{padding:4px 8px;font-size:12px;background:transparent;text-shadow:0 1px 3px #000}
+.dockleft .waveinfo{order:-1;width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:3px;pointer-events:none}
+.dockleft button{padding:4px 8px;font-size:12px;background:rgba(11,16,32,.8);text-shadow:0 1px 3px #000}
+.dockleft button:disabled{opacity:1;color:#5f6b84}
+.preview{max-width:100%;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:2px 9px;padding:4px 9px;border-radius:8px;background:rgba(11,16,32,.8);font-size:12px;font-variant-numeric:tabular-nums}
+.preview span{display:inline-flex;align-items:center;gap:3px}
+.preview svg{width:13px;height:13px;flex:none}
+.preview b{color:var(--accent)}
+.preview .soon{color:var(--muted)}
+.banner{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);opacity:0;z-index:6;pointer-events:none;text-align:center;white-space:nowrap;text-shadow:0 2px 14px #000,0 0 3px #000;font-family:'Space Grotesk',system-ui,sans-serif}
+.banner small{display:block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.banner strong{font-size:clamp(26px,9vh,40px)}
 .wavetxt{font-size:12px;color:var(--muted);white-space:nowrap;text-shadow:0 1px 3px #000}
-.tray{flex:1;min-height:0;pointer-events:auto;display:flex;flex-direction:column;gap:4px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;padding:2px;scrollbar-width:none}
+.tray{flex:1;min-height:0;pointer-events:auto;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;padding:2px;scrollbar-width:none}
 .tray::-webkit-scrollbar{display:none}
-.tray button{flex:none;width:100%;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:2px;background:none;border:0;touch-action:pan-y;user-select:none;text-shadow:0 1px 3px #000}
-.tray button svg{width:30px;height:30px;display:block;filter:drop-shadow(0 1px 2px #000)}
+.tray button{flex:1 1 0;width:100%;min-height:40px;max-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:2px;background:none;border:0;touch-action:pan-y;user-select:none;text-shadow:0 1px 3px #000}
+.tray button.poor{opacity:.42}
+.tray button svg{width:auto;height:min(30px,6.4vh);aspect-ratio:1;display:block;filter:drop-shadow(0 1px 2px #000)}
 .tray button.on svg{filter:drop-shadow(0 0 4px var(--accent)) drop-shadow(0 1px 2px #000)}
 .tray button span{font-size:10px;font-weight:600;line-height:1.1;text-align:center}
 .tray button .c{font-size:10px;color:var(--accent);font-weight:400;line-height:1.1;white-space:nowrap}
@@ -123,6 +134,10 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 .tcard.stats .info{font-size:14px}
 .tcard.stats dl{font-size:14px;gap:4px 12px}
 .tcard .row button{flex:1;padding:6px 4px;font-size:12px;background:rgba(27,36,57,.9)}
+/* short phone screens: icon and price only, so all seven towers fit without scrolling */
+@media (max-height:350px){.tray button{min-height:32px}.tray button span:not(.c){display:none}.tray button svg{height:min(24px,7vh)}}
+@media (max-height:400px){.box{padding:12px 22px;max-height:calc(100vh - 16px);box-sizing:border-box;overflow:auto}.overlay{padding:8px}.box p{margin-bottom:8px}.scorebox{margin-bottom:8px}.sstars{font-size:22px;margin-top:0;line-height:1.2}.sside{margin:3px 0 0}.spct{line-height:1.2;margin:0}.swave{margin-top:2px;gap:0 16px}}
+@media (orientation:portrait){.msg{bottom:140px}}
 /* home: pixel scene with a plain centred menu */
 .home{position:fixed;inset:0;z-index:50;background-color:var(--bg);background-image:radial-gradient(ellipse at 50% 30%,rgba(255,181,71,.08),transparent 60%),linear-gradient(rgba(139,151,176,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(139,151,176,.07) 1px,transparent 1px);background-size:auto,40px 40px,40px 40px;overflow:hidden;padding:0;display:block}
 .home-menu{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;box-sizing:border-box;text-align:center}
@@ -142,6 +157,27 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 .howpanel details{background:var(--panel-2);border-radius:8px;padding:6px 10px;margin-top:4px}
 .howpanel summary{cursor:pointer;font-weight:600;padding:4px 0}
 #howClose{align-self:center;margin-top:8px}
+.wallrow{display:flex;align-items:center;gap:10px;width:min(92vw,440px);font-size:13px;color:var(--muted)}
+.wallrow[hidden]{display:none}
+.wallrow input{flex:1;accent-color:var(--accent)}
+.wallrow b{color:var(--fg);min-width:2.2em;text-align:right}
+.menu-row{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.scorebox{margin:0 0 14px}
+.scorebox[hidden]{display:none}
+.sbar{position:relative;display:flex;height:16px;border-radius:8px;background:var(--panel-2);overflow:hidden;border:1px solid var(--line)}
+.sbar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--fg);opacity:.6}
+.sfill{height:100%;width:0}
+#sKill{background:#60a5fa}
+#sGold{background:var(--accent);margin-left:auto}
+.sside{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:6px 0 4px}
+.sside b{color:var(--fg)}
+.sstars{font-size:28px;letter-spacing:4px;color:#334155;margin-top:6px}
+.sstars span.on{color:var(--accent)}
+.spct{font:700 22px 'Space Grotesk',system-ui,sans-serif;margin-top:2px}
+.swave{display:grid;grid-template-columns:1fr auto;gap:2px 16px;text-align:left;font-size:12px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+.swave b{color:var(--fg)}
+.hrow{font-size:14px;padding:6px 0;border-bottom:1px solid var(--line);text-align:left}
+#scorePanel .label{margin-top:0}
 </style>
 </head>
 <body>
@@ -163,7 +199,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
           <dt><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#fb923c"/></svg>Mortar</dt><dd>Lobs a shell that splashes everything near its target. Takes a moment to land.</dd>
           <dt><svg viewBox="0 0 16 16"><polygon points="8,1 15,8 8,15 1,8" fill="#c4b5fd"/></svg>Railgun</dt><dd>Huge damage. Fires at the creep closest to the exit. Hits Ghosts. A last resort.</dd>
           <dt><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#67e8f9"/></svg>Frost</dt><dd>No damage. Slows creeps in range: 60% at level 1, down to 30% at level 4. Stacks up to 3 times, but never below 15% speed. Ghosts take half the slow.</dd>
-          <dt><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4" fill="#facc15"/><circle cx="8" cy="8" r="6.8" fill="none" stroke="#facc15" stroke-width="1.2"/></svg>Laser</dt><dd>Touching Lasers link and drain one target together. Each Laser adds its damage, up to 6 links. A full set gets +15%.</dd>
+          <dt><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4" fill="#facc15"/><circle cx="8" cy="8" r="6.8" fill="none" stroke="#facc15" stroke-width="1.2"/></svg>Laser</dt><dd>Touching Lasers link and drain one target together. Each extra Laser gives the whole set +25% damage, up to 6 links. A full set of 6 gets another 1.5x on top.</dd>
           <dt><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" fill="#f472b6"/><circle cx="8" cy="8" r="6.5" fill="none" stroke="#f472b6" stroke-width="1.5"/></svg>Pulse</dt><dd>Splits its damage evenly between every creep in range. One lone creep takes it all.</dd>
           <dt><svg viewBox="0 0 16 16"><path d="M8 1 L9.6 6.4 L15 8 L9.6 9.6 L8 15 L6.4 9.6 L1 8 L6.4 6.4 Z" fill="#f0abfc"/></svg>Beacon</dt><dd>Costs 500. Shoots nothing, with a large range like the Railgun. Towers in range get +5% damage, +5% fire rate and +5% kill gold per Beacon level, up to +20% at level 4. Only the strongest Beacon in range counts.</dd>
         </dl>
@@ -180,6 +216,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
           <dt><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#dc2626"/><circle cx="13" cy="3" r="1.5" fill="#fde047"/></svg>Bomber</dt><dd>On death, stuns nearby towers for 2.5 seconds.</dd>
           <dt><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="2" fill="#a3e635"/><circle cx="12" cy="4" r="2" fill="#a3e635"/><circle cx="8" cy="8" r="2" fill="#a3e635"/><circle cx="4" cy="12" r="2" fill="#a3e635"/><circle cx="12" cy="12" r="2" fill="#a3e635"/></svg>Swarm</dt><dd>Six bodies moving together. Only the body being hit shows a health bar. When it dies, the next one takes over. Single shots and Pulse hit one body at a time. Mortar splash hits them all.</dd>
           <dt><svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" fill="#a855f7"/></svg>Brute</dt><dd>Boss every fifth wave. Huge HP and a big bounty.</dd>
+          <dt><svg viewBox="0 0 16 16"><polygon points="5,1 11,1 15,5 15,11 11,15 5,15 1,11 1,5" fill="#fb7185"/><circle cx="8" cy="8" r="2.5" fill="#4c0519"/></svg>Titan</dt><dd>Boss of wave 13. Speeds up the more you hurt it, and shrugs off part of the Frost slow. Costs 5 lives if it gets out.</dd>
         </dl>
       </details>
       <button id="resetItem" type="button">Reset run</button>
@@ -191,6 +228,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 <section class="board">
     <canvas id="board" aria-label="Maze board. Tap a tile to build or select. Drag to pan, pinch to zoom."></canvas>
     <div id="msg" class="msg" role="status" aria-live="polite"></div>
+    <div id="banner" class="banner" aria-hidden="true"><small></small><strong></strong></div>
   </section>
 
   <div id="tcard" class="tcard" hidden>
@@ -202,7 +240,10 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
       <button id="callBtn" type="button">Call next wave</button>
       <button id="speedBtn" type="button">1× speed</button>
       <button id="muteBtn" type="button">Sound on</button>
-      <div id="next" class="wavetxt">&nbsp;</div>
+      <div class="waveinfo">
+        <div id="next" class="wavetxt">&nbsp;</div>
+        <div id="preview" class="preview" aria-live="off"></div>
+      </div>
     </div>
     <div id="towers" class="tray" role="toolbar" aria-label="Towers"></div>
   </footer>
@@ -212,6 +253,13 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   <div class="box">
     <h2 id="ovTitle"></h2>
     <p id="ovText"></p>
+    <div id="scoreBox" class="scorebox" hidden>
+      <div class="sbar" aria-hidden="true"><div id="sKill" class="sfill"></div><div id="sGold" class="sfill"></div></div>
+      <div class="sside"><span>Kills <b id="sKills">0</b></span><span>Gold spent <b id="sGoldSp">0</b></span></div>
+      <div id="sStars" class="sstars" aria-label="Star rating"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+      <div id="sPct" class="spct">0%</div>
+      <div id="sWave" class="swave"></div>
+    </div>
     <button id="again" type="button">Play again</button>
     <button id="homeBtn" type="button">Back to home</button>
   </div>
@@ -238,14 +286,19 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
         <div id="maps" class="maps"></div>
         <button id="mapNext" class="mi" type="button" aria-label="Next map">&rsaquo;</button>
       </div>
-      <button id="howBtn" class="mi" type="button">How to play</button>
+      <div id="wallRow" class="wallrow" hidden><span>Walls</span><input id="wallSlider" type="range" min="20" max="50" step="1" value="35" aria-label="Number of walls"><b id="wallVal">35</b></div>
+      <div class="menu-row">
+        <button id="scoreBtn" class="mi" type="button">High scores</button>
+        <button id="howBtn" class="mi" type="button">How to play</button>
+      </div>
     </nav>
     <div id="howPanel" class="howpanel" hidden>
       <div class="howpanel-inner">
         <div class="label">How to play</div>
         <ul class="howto">
           <li>Place towers on open ground. Creeps find their way around them.</li>
-          <li>Creeps walk from IN to OUT. Each one that gets through costs a life.</li>
+          <li>Creeps walk from IN to OUT along the arrows. Each one that gets through costs a life.</li>
+          <li>Hold a tower over a tile to see the new route in amber before you build.</li>
           <li>Clearing a wave pays a bonus. Gold you save earns interest between waves.</li>
           <li>Upgrade towers up to level 4. Selling refunds half what you spent.</li>
         </ul>
@@ -256,19 +309,28 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   </div>
 </div>
 
+<div id="scorePanel" class="howpanel" hidden>
+  <div class="howpanel-inner">
+    <div class="label">High scores on this phone</div>
+    <div id="scoreList"></div>
+    <p class="muted">Waves cleared are worth 60, lives left 20, and getting your kills with less gold 20. You need a win for 4 or 5 stars.</p>
+    <button id="scoreClose" class="mi" type="button">Back</button>
+  </div>
+</div>
+
 <script>
 (() => {
   // ---------- constants ----------
   const TILE = 32, W = 18, H = 12, MAX_WAVE = 25;
   let ENT, EXT; // set by loadMap
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  const BASE_SPEED = 1.6, BASE_HP = 18.5, HP_GROWTH = 1.25, START_GOLD = 40, SELL_REFUND = 0.5;
+  const BASE_SPEED = 1.6, BASE_HP = 18.5, HP_GROWTH = 1.25, START_GOLD = 40, START_LIVES = 20, SELL_REFUND = 0.5;
   const HEAT_STEP = 0.3, HEAT_NEIGH = 0.15, HEAT_MAX = 4, HEAT_DECAY = 0.97;
   const BOSS_EVERY = 5, WAVE_TIMEOUT = 60, PREP_TIME = 12, FIRST_PREP = 20;
   const SPEEDS = [1, 2, 4, 8, 16];
-  const FROST_MAX_STACKS = 3, FROST_MIN_SPEED = 0.15, BEACON_LINK_BONUS = 1.25, BEACON_MAX_LINK = 6;
+  const FROST_MAX_STACKS = 3, FROST_MIN_SPEED = 0.15, BEACON_LINK_BONUS = 0.25, BEACON_MAX_LINK = 6;
   const HERD_PACK_R = 2.5, HERD_MAX_SPEED = 2;
-  const MORTAR_FLIGHT = 0.7, BOMB_STUN = 2.5, BEACON_FULL_BONUS = 1.15;
+  const MORTAR_FLIGHT = 0.7, BOMB_STUN = 2.5, BEACON_FULL_BONUS = 1.5;
   const INTEREST_RATE = 0.10, LEVEL_DMG = [1, 1.5, 2.25, 4.5];
   const FROST_SLOW = [0.6, 0.5, 0.4, 0.3];
   function cycleSpeed() { const i = SPEEDS.indexOf(S.speedMul); S.speedMul = SPEEDS[(i + 1) % SPEEDS.length]; }
@@ -336,13 +398,125 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     ] },
   ];
 
+  // ---------- random map ----------
+  // the player picks how many walls (20 to 50) on a Random map; IN and OUT are placed at random
+  let wallCount = 35;
+  MAPS.push({ name: "Random", rows: null, random: true });
+  const RANDOM_IDX = MAPS.length - 1;
+  const SIDE_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  // true when a creep could still walk from (sx, sy) to (ex, ey) on the grid, where "#" blocks
+  function gridPathOpen(g, sx, sy, ex, ey) {
+    const seen = new Uint8Array(W * H);
+    const q = [sy * W + sx];
+    seen[q[0]] = 1;
+    while (q.length) {
+      const i = q.pop();
+      const x = i % W, y = (i / W) | 0;
+      if (x === ex && y === ey) return true;
+      for (const [dx, dy] of SIDE_DIRS) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+        const ni = ny * W + nx;
+        if (!seen[ni] && g[ni] !== "#") { seen[ni] = 1; q.push(ni); }
+      }
+    }
+    return false;
+  }
+  // IN and OUT at least half the board length apart; walls are added one at a time, each kept only if a path stays open
+  function makeRandomRows(walls) {
+    for (let attempt = 0; attempt < 300; attempt++) {
+      const g = new Array(W * H).fill(".");
+      const sx = Math.floor(Math.random() * W), sy = Math.floor(Math.random() * H);
+      const ex = Math.floor(Math.random() * W), ey = Math.floor(Math.random() * H);
+      if (Math.hypot(ex - sx, ey - sy) < W * 0.5) continue;
+      const cells = [];
+      for (let i = 0; i < W * H; i++) if (i !== sy * W + sx && i !== ey * W + ex) cells.push(i);
+      for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cells[i], cells[j]] = [cells[j], cells[i]]; }
+      let placed = 0;
+      for (const i of cells) {
+        if (placed >= walls) break;
+        g[i] = "#";
+        if (gridPathOpen(g, sx, sy, ex, ey)) placed++; else g[i] = ".";
+      }
+      if (placed < walls) continue;
+      g[sy * W + sx] = "S";
+      g[ey * W + ex] = "E";
+      const rows = [];
+      for (let y = 0; y < H; y++) rows.push(g.slice(y * W, y * W + W).join(""));
+      return rows;
+    }
+    return MAP; // not reached in practice; fall back to Classic
+  }
+  function rollRandom() {
+    const m = MAPS[RANDOM_IDX];
+    m.rows = makeRandomRows(wallCount);
+    if (m.cv) drawMapPreview(m.cv, m.rows);
+  }
+
+  // ---------- score and high scores ----------
+  // score out of 100 = waves cleared (60) + lives left (20) + gold efficiency (20, scaled by waves cleared).
+  // A loss has no lives left, so it tops out at 77: 4 stars and up need a win.
+  // Efficiency compares gold spent per kill with a par for that wave. Par is PAR_SHARE of the gold a run is paid by then
+  // (starting gold, bounties and clear bonuses), so it rises with the waves. The bar meets in the middle at par.
+  const PAR_SHARE = 0.6;
+  const waveBonus = w => Math.round(w * 2.5 + 10);
+  function parGoldPerKill(w) {
+    let gold = START_GOLD, kills = 0;
+    for (let i = 1; i <= Math.max(1, w); i++) {
+      gold += waveBonus(i);
+      for (const [type, n] of buildWave(i)) {
+        const bodies = n * (CREEPS[type].swarm || 1);
+        kills += bodies; gold += bodies * CREEPS[type].bounty;
+      }
+    }
+    return PAR_SHARE * gold / kills;
+  }
+  function scoreOf(kills, gold, cleared, lives, wave) {
+    const par = kills * parGoldPerKill(wave);
+    const eff = kills <= 0 || gold <= 0 ? 0 : Math.min(1, par / gold);
+    const done = Math.min(1, cleared / MAX_WAVE);
+    const parts = { waves: 60 * done, lives: 20 * Math.max(0, lives) / START_LIVES, gold: 20 * eff * done };
+    const pct = Math.round(parts.waves + parts.lives + parts.gold);
+    return { pct, stars: STAR_CUTS.filter(c => pct >= c).length, killShare: par + gold <= 0 ? 0 : par / (par + gold), eff: Math.round(eff * 100), parts };
+  }
+  // the percentage needed for each star
+  const STAR_CUTS = [20, 40, 60, 80, 92]; // 5 stars: a win with no leaks on about the basic gold income
+  const HI_KEY = "waveover-highscores-2"; // scores from the first scoring system aren't comparable, so they live under the old key
+  function loadHigh() {
+    try { const a = JSON.parse(localStorage.getItem(HI_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (_) { return []; }
+  }
+  function recordScore(entry) {
+    const list = loadHigh();
+    list.push(entry);
+    list.sort((a, b) => b.pct - a.pct || b.kills - a.kills);
+    try { localStorage.setItem(HI_KEY, JSON.stringify(list.slice(0, 5))); } catch (_) {}
+  }
+  function renderHigh() {
+    const el = document.getElementById("scoreList");
+    el.textContent = "";
+    const list = loadHigh();
+    if (!list.length) {
+      const p = document.createElement("p");
+      p.className = "muted";
+      p.textContent = "No scores yet. Finish a run to set one.";
+      el.appendChild(p);
+      return;
+    }
+    list.forEach((r, i) => {
+      const row = document.createElement("div");
+      row.className = "hrow";
+      row.textContent = (i + 1) + ". " + r.pct + "%  " + "★".repeat(r.stars) + "☆".repeat(5 - r.stars) + "  " + r.map + (r.won ? "" : " (lost)");
+      el.appendChild(row);
+    });
+  }
+
   const TOWER_ORDER = ["dart", "mortar", "railgun", "frost", "beacon", "pulse", "aura"];
   const TOWERS = {
     dart:   { name: "Dart",   cost: 15, range: 3.5, cd: 0.5, dmg: 4,  color: "#7dd3fc", desc: "Fast single target. Cheap and weak." },
     mortar: { name: "Mortar", cost: 30, upgBase: 40, range: 4,   cd: 1.8, dmg: 14, color: "#fb923c", desc: "Splash damage around the target.", splash: 1.5 },
     railgun: { name: "Railgun", cost: 100, range: 7, cd: 3, dmg: 175, color: "#c4b5fd", desc: "Huge damage. Fires at the creep closest to the exit. Hits Ghosts. A last resort." },
     frost:  { name: "Frost",  cost: 40, range: 3,   cd: 0.5, dmg: 0,  color: "#67e8f9", desc: "No damage. Slows creeps in range to 60%, down to 30% at level 4. Stacks up to 3 times, but never slows a creep below 15% speed.", slowDur: 0.6 },
-    beacon: { name: "Laser", cost: 50, range: 3.5, cd: 0.6, dmg: 3,  color: "#facc15", desc: "Touching Lasers link and drain one target together. Each Laser adds its damage, up to 6 links. A full set of 6 gets +15% and a gold border." },
+    beacon: { name: "Laser", cost: 50, range: 3.5, cd: 0.6, dmg: 3,  color: "#facc15", desc: "Touching Lasers link and drain one target together. Each extra Laser gives the whole set +25% damage. A full set of 6 gets another 1.5x and a gold border." },
     pulse:  { name: "Pulse",  cost: 70, range: 2.5, cd: 1.2, dmg: 40, color: "#f472b6", desc: "Splits its damage evenly between every creep in range. One lone creep takes it all." },
     aura:   { name: "Beacon", cost: 500, range: 7, cd: 1, dmg: 0, color: "#f0abfc", aura: true, desc: "No shots. Towers in range get +5% damage, +5% fire rate and +5% kill gold per Beacon level, up to +20% at level 4. Only the strongest Beacon in range counts." },
   };
@@ -356,6 +530,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     brute:  { name: "Brute",  hp: 6,   speed: 0.5, bounty: 15, color: "#a855f7", gap: 3,   r: 0.36 },
     swarm:  { name: "Swarm",  hp: 1, speed: 1.1, bounty: 1, color: "#a3e635", gap: 1.5, r: 0.11, swarm: 6 },
     reflect: { name: "Reflect", hp: 1,  speed: 1,   bounty: 2, color: "#f1f5f9", gap: 1.0, r: 0.22, resist: { proj: 1, energy: 0 } },
+    titan:  { name: "Titan",  hp: 16,  speed: 0.45, bounty: 40, color: "#fb7185", gap: 3, r: 0.44, lives: 5, rage: 1.4, frostTaken: 0.6 },
     bomber: { name: "Bomber", hp: 0.8, speed: 1.2, bounty: 2, color: "#dc2626", gap: 1.1, r: 0.2, boom: 1.5 },
   };
 
@@ -385,7 +560,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   function newState() {
     nid = 0;
     return {
-      t: 0, gold: START_GOLD, lives: 20, wave: 0, over: null, speedMul: 1, paused: false,
+      t: 0, gold: START_GOLD, lives: START_LIVES, wave: 0, over: null, speedMul: 1, paused: false, kills: 0, goldSpent: 0, scored: false,
       towers: [], towerAt: new Map(), creeps: [], spawns: [],
       nextIn: FIRST_PREP, waveStart: {}, pending: {}, alive: {}, cleared: {},
       heat: new Float64Array(W * H), field: new Float64Array(W * H), dirty: true, decayAcc: 0,
@@ -399,7 +574,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     return terrain[i] === "wall" || S.towerAt.has(i);
   }
 
-  function computeField() {
+  function fieldNow() {
     const n = W * H;
     const d = new Float64Array(n).fill(Infinity);
     const done = new Uint8Array(n);
@@ -418,8 +593,41 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
         if (nd < d[ni]) d[ni] = nd;
       }
     }
-    S.field = d;
-    S.dirty = false;
+    return d;
+  }
+  function computeField() { S.field = fieldNow(); S.dirty = false; }
+
+  // the tiles a creep would walk from IN to OUT on this field
+  function routeOn(field) {
+    const out = [{ x: ENT.x, y: ENT.y }];
+    let x = ENT.x, y = ENT.y;
+    for (let n = 0; n < W * H && !(x === EXT.x && y === EXT.y); n++) {
+      let best = null, bv = field[idx(x, y)];
+      for (const [dx, dy] of DIRS) {
+        const nx = x + dx, ny = y + dy;
+        if (inb(nx, ny) && field[idx(nx, ny)] < bv) { bv = field[idx(nx, ny)]; best = { x: nx, y: ny }; }
+      }
+      if (!best) break;
+      out.push(best); x = best.x; y = best.y;
+    }
+    return out;
+  }
+  let routeCache = { field: null, tiles: [] }, ghostCache = { key: "", field: null, tiles: [] };
+  function currentRoute() {
+    if (routeCache.field !== S.field) routeCache = { field: S.field, tiles: routeOn(S.field) };
+    return routeCache.tiles;
+  }
+  // the route if a tower stood on (x, y)
+  function routeWith(x, y) {
+    const key = x + "," + y;
+    if (ghostCache.key !== key || ghostCache.field !== S.field) {
+      const i = idx(x, y);
+      S.towerAt.set(i, { id: -1 });
+      const f = fieldNow();
+      S.towerAt.delete(i);
+      ghostCache = { key, field: S.field, tiles: routeOn(f) };
+    }
+    return ghostCache.tiles;
   }
 
   function routeExists() {
@@ -453,7 +661,30 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   }
 
   // ---------- creeps ----------
+  // special waves: a theme takes over most of the wave. A normal wave's toughness is shared out by the mix, so a themed
+  // wave is a different problem, not a bigger one. TOUGH is how hard one creep is to stop compared with one Grunt.
+  const TOUGH = { grunt: 1, runner: 1.2, shield: 1.1, herd: 0.9, ghost: 2.2, reflect: 1.9, bomber: 1.5, swarm: 7, brute: 6, titan: 24 };
+  const SPECIAL_SIZE = 0.8; // a wave of one kind is harder to cover than a mixed one, so it gets 80% of the toughness
+  const SPECIAL = {
+    7: { name: "Stampede", mix: { grunt: 0.3, runner: 0.7 } },
+    9: { name: "Swarm tide", mix: { grunt: 0.4, swarm: 0.6 } },
+    11: { name: "Ghost march", mix: { grunt: 0.5, ghost: 0.5 } },
+    13: { name: "The Titan", boss: "titan", mix: { grunt: 0.6, shield: 0.4 } },
+    16: { name: "Hall of mirrors", mix: { grunt: 0.4, reflect: 0.6 } },
+    18: { name: "Demolition", mix: { shield: 0.4, bomber: 0.6 } },
+    21: { name: "Great stampede", mix: { herd: 0.5, runner: 0.5 } },
+    23: { name: "Ghosts and mirrors", mix: { grunt: 0.3, ghost: 0.35, reflect: 0.35 } },
+  };
   function buildWave(w) {
+    const sp = SPECIAL[w], base = normalWave(w);
+    if (!sp) return base;
+    let budget = SPECIAL_SIZE * base.reduce((a, [type, n]) => a + n * TOUGH[type], 0);
+    if (sp.boss) budget -= TOUGH[sp.boss];
+    const g = Object.entries(sp.mix).map(([type, share]) => [type, Math.max(1, Math.round(budget * share / TOUGH[type]))]);
+    if (sp.boss) g.push([sp.boss, 1]);
+    return g;
+  }
+  function normalWave(w) {
     const g = [["grunt", 5 + 2 * w]];
     if (w >= 3) g.push(["runner", Math.min(w - 2, 6)]);
     if (w >= 6) {
@@ -491,6 +722,8 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     }
     S.spawns.sort((a, b) => a.t - b.t);
     flash("Wave " + w + " incoming");
+    if (SPECIAL[w]) banner("Wave " + w, SPECIAL[w].name);
+    else if (w % BOSS_EVERY === 0) banner("Wave " + w, w === MAX_WAVE ? "Last stand" : "Brutes");
   }
 
   function spawnCreep(type, w) {
@@ -537,9 +770,11 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     c.alive = false;
     S.alive[c.wave]--;
     sfx("leak");
-    S.lives -= c.bodies ? c.bodies.filter(h => h > 0).length : 1;
-    flash("A creep reached the exit. -1 life");
-    spark(EXT.x + 0.5, EXT.y + 0.5, "#f87171");
+    const lost = c.bodies ? c.bodies.filter(h => h > 0).length : c.def.lives || 1;
+    S.lives -= lost;
+    flash(c.def.name + " got out. -" + lost + (lost === 1 ? " life" : " lives"));
+    leakFx(lost);
+    burst(EXT.x + 0.5, EXT.y + 0.5, "#f87171", 14, 3.5);
     if (S.lives <= 0) { S.lives = 0; S.over = "lose"; }
   }
 
@@ -559,9 +794,11 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     const base = c.def.bounty;
     const gold = Math.round(base * (1 + heatHere / HEAT_MAX) * killMul());
     S.gold += gold;
-    if (gold > base) flash("Choke kill: +" + gold + " gold");
+    S.kills++;
     addHeat(tx, ty);
-    spark(c.x, c.y, c.def.color);
+    popGold(c.x, c.y, gold, gold > base);
+    burst(c.x, c.y, c.def.color, c.def.rage ? 60 : c.type === "brute" ? 26 : c.bodies ? 4 : 8, c.def.r > 0.3 ? 4 : 2.2);
+    if (c.def.rage && !calm.matches) shake = 1;
   }
 
   function killCreep(c) {
@@ -578,7 +815,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
       const cc = center(t);
       if (Math.hypot(cc.x - c.x, cc.y - c.y) <= c.def.boom) t.stun = S.t + BOMB_STUN;
     }
-    S.fx.push({ k: "ring", x: c.x, y: c.y, r0: 0.1, r1: c.def.boom, color: "#f87171", life: 0.5, max: 0.5 });
+    addFx({ k: "ring", x: c.x, y: c.y, r0: 0.1, r1: c.def.boom, color: "#f87171", life: 0.5, max: 0.5 });
     flash("Bomber exploded. Nearby towers stunned");
   }
 
@@ -589,6 +826,8 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     const r = c.def.resist && c.def.resist[kind];
     amt *= r === undefined ? 1 : r;
     if (amt <= 0) return;
+    // a white blink on each hit. The gap keeps rapid fire and the Laser's drain from turning a creep solid white
+    if (clock - (c.hitAt ?? -9) > 0.22) c.hitAt = clock;
     if (!c.bodies) {
       c.hp -= amt;
       if (c.hp <= 0) killCreep(c);
@@ -624,6 +863,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     if (!c.tgt) { c.tgt = nextTile(c); if (!c.tgt) return; }
     let spd = c.def.speed * BASE_SPEED * slowFactor(c);
     if (c.type === "herd") spd *= herdSpeed(c);
+    if (c.def.rage) spd *= 1 + c.def.rage * (1 - Math.max(0, c.hp) / c.maxHp); // the Titan speeds up as it is hurt
     const dx = c.tgt.x - c.x, dy = c.tgt.y - c.y, d = Math.hypot(dx, dy), step = spd * dt;
     if (d <= step) { c.x = c.tgt.x; c.y = c.tgt.y; c.tgt = null; }
     else { c.x += dx / d * step; c.y += dy / d * step; }
@@ -671,6 +911,9 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", beacon: "energy" };
   const canHit = (c, kind) => !(c.def.resist && c.def.resist[kind] === 0);
 
+  // every extra linked Laser gives the whole set +25% damage, and a full set of 6 gets half as much again on top
+  const linkMul = n => (1 + BEACON_LINK_BONUS * (n - 1)) * (n >= BEACON_MAX_LINK ? BEACON_FULL_BONUS : 1);
+
   // a Beacon group drains its locked target continuously. Only the Beacon closest to the target beams.
   function beaconDrain(group, dt) {
     const active = group.filter(g => S.t >= (g.stun || 0));
@@ -690,9 +933,9 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       if (d <= rangeOf(g) && d < best) { best = d; src = g; }
     }
     if (!src) return;
-    // group DPS = average single-shot DPS x number linked, plus a bonus for a full set
+    // group DPS = average single-shot DPS x number linked x the link bonus
     const avgDps = group.reduce((a, g) => a + dmgOf(g), 0) / group.length / TOWERS.beacon.cd;
-    const rate = avgDps * group.length * (group.length >= BEACON_MAX_LINK ? BEACON_FULL_BONUS : 1);
+    const rate = avgDps * group.length * linkMul(group.length);
     shoot(src, target, rate * dt, false, "energy");
     sfx("beacon", 180);
     src.beam = { t: S.t, x2: target.x, y2: target.y, w: 0.08 + 0.03 * (group.length - 1) };
@@ -723,7 +966,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
             (c.frost ||= {})[t.id] = { until: S.t + def.slowDur, f: FROST_SLOW[t.level - 1] };
           }
         }
-        S.fx.push({ k: "ring", x: cc.x, y: cc.y, r0: 0.2, r1: r, color: def.color, life: 0.35, max: 0.35 });
+        if (fired(t, null, 0.3)) addFx({ k: "ring", x: cc.x, y: cc.y, r0: 0.2, r1: r, color: def.color, life: 0.35, max: 0.35 });
         continue;
       }
 
@@ -736,23 +979,26 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
         // one shot's total damage is split evenly between every creep in range
         const each = dmgOf(t) / inR.length;
         for (const c of inR) shoot(t, c, each, false, "energy");
-        S.fx.push({ k: "ring", x: cc.x, y: cc.y, r0: 0.1, r1: r, color: def.color, life: 0.3, max: 0.3 });
+        if (fired(t, null, 0.25)) addFx({ k: "ring", x: cc.x, y: cc.y, r0: 0.1, r1: r, color: def.color, life: 0.3, max: 0.3 });
         continue;
       }
 
       const target = inR.reduce((a, b) => (b.fv < a.fv ? b : a));
+      const show = fired(t, target, 0.07);
       if (t.type === "mortar") {
         sfx("mortar", 150);
         S.shells.push({ t0: S.t, at: S.t + MORTAR_FLIGHT, x1: cc.x, y1: cc.y, x2: target.x, y2: target.y, dmg: dmgOf(t), splash: def.splash, color: def.color, src: t });
       } else {
         sfx(t.type, 70);
         shoot(t, target, dmgOf(t), false, KIND[t.type]);
-        if (t.type === "railgun") {
+        if (!show) {
+          // the last shot is still on screen
+        } else if (t.type === "railgun") {
           // a single flash of a ray: a thick coloured line with a bright core
-          S.fx.push({ k: "line", x1: cc.x, y1: cc.y, x2: target.x, y2: target.y, color: def.color, w: 0.22, life: 0.2, max: 0.2 });
-          S.fx.push({ k: "line", x1: cc.x, y1: cc.y, x2: target.x, y2: target.y, color: "#ffffff", w: 0.07, life: 0.2, max: 0.2 });
+          addFx({ k: "line", x1: cc.x, y1: cc.y, x2: target.x, y2: target.y, color: def.color, w: 0.22, life: 0.2, max: 0.2 });
+          addFx({ k: "line", x1: cc.x, y1: cc.y, x2: target.x, y2: target.y, color: "#ffffff", w: 0.07, life: 0.2, max: 0.2 });
         } else {
-          S.fx.push({ k: "line", x1: cc.x, y1: cc.y, x2: target.x, y2: target.y, color: def.color, life: 0.1, max: 0.1 });
+          addFx({ k: "line", x1: cc.x, y1: cc.y, x2: target.x, y2: target.y, color: def.color, life: 0.12, max: 0.12 });
         }
       }
     }
@@ -788,6 +1034,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     const def = TOWERS[type];
     const t = { id: ++nid, type, x, y, level: 1, spent: def.cost, cd: 0 };
     S.gold -= def.cost;
+    S.goldSpent += def.cost;
     S.towers.push(t);
     S.towerAt.set(idx(x, y), t);
     S.dirty = true;
@@ -808,6 +1055,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     const cost = upgradeCost(t);
     if (S.gold < cost) { flash("Not enough gold to upgrade"); return; }
     S.gold -= cost; t.spent += cost; t.level++;
+    S.goldSpent += cost;
     sfx("upgrade");
   }
 
@@ -828,7 +1076,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       if (S.cleared[w]) continue;
       if (S.pending[w] === 0 && S.alive[w] === 0) {
         S.cleared[w] = true;
-        const bonus = Math.round(w * 2.5 + 10);
+        const bonus = waveBonus(w);
         S.gold += bonus;
         flash("Wave " + w + " cleared. +" + bonus + " gold");
         sfx("clear");
@@ -839,8 +1087,57 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   }
 
   // ---------- effects ----------
-  function spark(x, y, color) {
-    S.fx.push({ k: "ring", x, y, r0: 0.05, r1: 0.45, color, life: 0.35, max: 0.35 });
+  // Effects run on real time, not game time, so they look the same at 1x and 16x. Everything is capped.
+  let clock = 0; // real seconds, advanced once per frame
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let bits = [], pops = [], shake = 0, hurt = 0;
+  function addFx(f) { if (S.fx.length < 160) S.fx.push(f); }
+  // a tower fired: turn it to the target, start its kick, and report whether its own effect should show this time
+  function fired(t, target, every) {
+    if (target) t.aim = Math.atan2(target.y - t.y - 0.5, target.x - t.x - 0.5);
+    if (clock - (t.shotAt ?? -9) < (every || 0)) return false;
+    t.shotAt = clock;
+    return true;
+  }
+  function burst(x, y, color, n, speed = 2.2) {
+    if (calm.matches) n = Math.min(n, 2);
+    for (let i = 0; i < n && bits.length < 240; i++) {
+      const a = Math.random() * Math.PI * 2, v = speed * (0.4 + Math.random() * 0.6), life = 0.3 + Math.random() * 0.25;
+      bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 0.03 + Math.random() * 0.05, color, life, max: life });
+    }
+  }
+  // gold floating up from a kill. Kills close together in place and time add up into one number
+  function popGold(x, y, gold, choke) {
+    const near = pops.find(p => p.age < 0.25 && Math.hypot(p.x - x, p.y0 - y) < 0.8);
+    if (near) { near.gold += gold; near.choke = near.choke || choke; return; }
+    if (pops.length < 24) pops.push({ x, y0: y, gold, choke, age: 0 });
+  }
+  function leakFx(lost) {
+    hurt = 1;
+    if (!calm.matches) shake = Math.min(1, shake + 0.35 + lost * 0.1);
+  }
+  function banner(small, big) {
+    const el = document.getElementById("banner");
+    el.firstElementChild.textContent = small;
+    el.lastElementChild.textContent = big;
+    el.getAnimations().forEach(a => a.cancel());
+    el.animate(calm.matches
+      ? [{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }]
+      : [{ opacity: 0, transform: "translate(-50%,-50%) scale(1.25)" }, { opacity: 1, transform: "translate(-50%,-50%) scale(1)", offset: 0.12 },
+         { opacity: 1, transform: "translate(-50%,-50%) scale(1)", offset: 0.78 }, { opacity: 0, transform: "translate(-50%,-50%) scale(.96)" }],
+      { duration: 1700, easing: "ease-out" });
+  }
+  function tickFx(dt) {
+    clock += dt;
+    S.fx = S.fx.filter(f => (f.life -= dt) > 0);
+    const drag = Math.pow(0.03, dt);
+    bits = bits.filter(b => {
+      b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= drag; b.vy *= drag;
+      return (b.life -= dt) > 0;
+    });
+    pops = pops.filter(p => (p.age += dt) < 0.9);
+    shake = Math.max(0, shake - dt * 3);
+    hurt = Math.max(0, hurt - dt * 1.8);
   }
 
   // ---------- simulation step ----------
@@ -874,13 +1171,13 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     S.shells = S.shells.filter(s => {
       if (S.t < s.at) return true;
       for (const c of aliveCreeps()) if (Math.hypot(c.x - s.x2, c.y - s.y2) <= s.splash) shoot(s.src, c, s.dmg, true, "proj");
-      S.fx.push({ k: "ring", x: s.x2, y: s.y2, r0: 0.1, r1: s.splash, color: s.color, life: 0.3, max: 0.3 });
+      addFx({ k: "ring", x: s.x2, y: s.y2, r0: 0.1, r1: s.splash, color: s.color, life: 0.3, max: 0.3 });
+      burst(s.x2, s.y2, s.color, 5, 3);
       return false;
     });
     checkWaves();
 
     S.creeps = S.creeps.filter(c => c.alive);
-    S.fx = S.fx.filter(f => (f.life -= dt) > 0);
     if (S.lives <= 0 && !S.over) S.over = "lose";
   }
 
@@ -974,7 +1271,9 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     ctx.fillStyle = "#0d1322";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     // world space: one unit is one tile, scaled and shifted by the camera
-    ctx.setTransform(dpr * cam.z, 0, 0, dpr * cam.z, dpr * cam.x, dpr * cam.y);
+    const amp = shake * shake * 9;
+    const jx = Math.sin(clock * 71) * amp, jy = Math.cos(clock * 57) * amp;
+    ctx.setTransform(dpr * cam.z, 0, 0, dpr * cam.z, dpr * (cam.x + jx), dpr * (cam.y + jy));
 
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const i = idx(x, y), tt = terrain[i];
@@ -1000,6 +1299,8 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillStyle = "#6ee7a7"; ctx.fillText("IN", ENT.x + 0.5, ENT.y + 0.5);
     ctx.fillStyle = "#fca5a5"; ctx.fillText("OUT", EXT.x + 0.5, EXT.y + 0.5);
+
+    drawRoute();
 
     // beacon links
     ctx.strokeStyle = "rgba(250,204,21,0.5)";
@@ -1107,10 +1408,56 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
         ctx.beginPath(); ctx.arc(f.x, f.y, f.r0 + (f.r1 - f.r0) * p, 0, Math.PI * 2); ctx.stroke();
       }
     }
+    for (const b of bits) {
+      ctx.globalAlpha = b.life / b.max;
+      ctx.fillStyle = b.color;
+      ctx.fillRect(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+    }
+    // gold pops keep a readable size on screen at any zoom
+    const px = 1 / cam.z;
+    ctx.lineJoin = "round";
+    for (const p of pops) {
+      ctx.globalAlpha = Math.min(1, (0.9 - p.age) * 3);
+      ctx.font = "700 " + (p.choke ? 15 : 12) * px + "px Inter, sans-serif";
+      ctx.lineWidth = 3 * px; ctx.strokeStyle = "rgba(5,8,16,.8)"; ctx.fillStyle = p.choke ? "#ffd27a" : "#ffb547";
+      const y = p.y0 - 0.35 - (1 - Math.pow(1 - p.age / 0.9, 2)) * 22 * px;
+      ctx.strokeText("+" + p.gold, p.x, y); ctx.fillText("+" + p.gold, p.x, y);
+    }
     ctx.globalAlpha = 1;
+    // red edges when a creep gets out
+    if (hurt > 0) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = viewW(), h = viewH(), g = ctx.createRadialGradient(w / 2, h / 2, h * 0.35, w / 2, h / 2, Math.hypot(w, h) / 2);
+      g.addColorStop(0, "rgba(248,60,60,0)"); g.addColorStop(1, "rgba(248,60,60," + (hurt * 0.55).toFixed(3) + ")");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+    }
   }
 
-  function drawTowerShape(type, x, y, color, level = 1) {
+  // arrows that drift along the route creeps will take. While you're placing a tower, the route it would cause shows in amber
+  function chevrons(tiles, color, alpha) {
+    const STEP = 1.5, end = tiles.length - 1;
+    ctx.strokeStyle = color; ctx.lineWidth = 0.07; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (let d = calm.matches ? 0.75 : (clock * 0.9) % STEP; d < end; d += STEP) {
+      const i = Math.floor(d), f = d - i, a = tiles[i], b = tiles[i + 1];
+      const x = a.x + (b.x - a.x) * f + 0.5, y = a.y + (b.y - a.y) * f + 0.5, dx = b.x - a.x, dy = b.y - a.y;
+      ctx.globalAlpha = alpha * Math.min(1, d * 1.5, (end - d) * 1.5);
+      ctx.beginPath();
+      ctx.moveTo(x - dx * 0.1 - dy * 0.13, y - dy * 0.1 - dx * 0.13);
+      ctx.lineTo(x + dx * 0.06, y + dy * 0.06);
+      ctx.lineTo(x - dx * 0.1 + dy * 0.13, y - dy * 0.1 + dx * 0.13);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1; ctx.lineCap = "butt"; ctx.lineJoin = "miter";
+  }
+  function drawRoute() {
+    const spot = S.preview && S.preview.ghost ? S.preview : S.selType && S.hover && !placeError(S.selType, S.hover.x, S.hover.y) ? { x: S.hover.x, y: S.hover.y, ok: true } : null;
+    if (spot && spot.ok) chevrons(routeWith(spot.x, spot.y), "#ffb547", 0.9);
+    else chevrons(currentRoute(), "#8fb4ff", 0.38);
+  }
+
+  // aim: the direction a turning tower points, or null for its resting look. kick: 1 right after a shot, fading to 0
+  function drawTowerShape(type, x, y, color, level = 1, aim = null, kick = 0) {
     const cx = x + 0.5, cy = y + 0.5;
     ctx.fillStyle = "#1f2940";
     ctx.fillRect(x + 0.08, y + 0.08, 0.84, 0.84);
@@ -1122,16 +1469,25 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       ctx.fillRect(x + 0.08, y + 0.08, 0.84, 0.84);
       ctx.globalAlpha = base;
     }
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (type === "dart" || type === "mortar" || type === "railgun") {
+      ctx.rotate(aim ?? (type === "dart" ? -Math.PI / 2 : type === "mortar" ? -0.94 : 0));
+      ctx.translate(-0.09 * kick, 0);
+    } else if (kick) ctx.scale(1 + 0.14 * kick, 1 + 0.14 * kick);
+    ctx.translate(-cx, -cy);
     ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 0.07;
     ctx.beginPath();
     if (type === "dart") {
-      ctx.moveTo(cx, cy - 0.26); ctx.lineTo(cx + 0.22, cy + 0.18); ctx.lineTo(cx - 0.22, cy + 0.18); ctx.closePath(); ctx.fill();
+      ctx.moveTo(cx + 0.28, cy); ctx.lineTo(cx - 0.18, cy + 0.22); ctx.lineTo(cx - 0.18, cy - 0.22); ctx.closePath(); ctx.fill();
     } else if (type === "mortar") {
       ctx.arc(cx, cy, 0.2, 0, Math.PI * 2); ctx.fill();
-      ctx.moveTo(cx, cy); ctx.lineTo(cx + 0.16, cy - 0.22); ctx.stroke();
+      ctx.lineWidth = 0.13;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 0.31, cy); ctx.stroke();
     } else if (type === "railgun") {
-      ctx.moveTo(cx - 0.3, cy); ctx.lineTo(cx + 0.3, cy); ctx.stroke();
-      ctx.arc(cx, cy, 0.1, 0, Math.PI * 2); ctx.fill();
+      ctx.moveTo(cx - 0.24, cy); ctx.lineTo(cx + 0.36, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy - 0.2); ctx.lineTo(cx, cy + 0.2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, 0.11, 0, Math.PI * 2); ctx.fill();
     } else if (type === "frost") {
       for (let k = 0; k < 3; k++) {
         const a = k * Math.PI / 3;
@@ -1143,15 +1499,22 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       ctx.moveTo(cx, cy - 0.27); ctx.lineTo(cx + 0.2, cy); ctx.lineTo(cx, cy + 0.27); ctx.lineTo(cx - 0.2, cy); ctx.closePath(); ctx.fill();
     } else if (type === "pulse") {
       ctx.arc(cx, cy, 0.24, 0, Math.PI * 2); ctx.stroke();
-      ctx.arc(cx, cy, 0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, 0.12, 0, Math.PI * 2); ctx.fill();
     } else if (type === "aura") {
       ctx.beginPath(); ctx.moveTo(cx, cy - 0.3); ctx.lineTo(cx + 0.3, cy); ctx.lineTo(cx, cy + 0.3); ctx.lineTo(cx - 0.3, cy); ctx.closePath(); ctx.fill();
     }
+    ctx.restore();
   }
 
   function drawTower(t) {
     ctx.globalAlpha = S.t < (t.stun || 0) ? 0.4 : 1;
-    drawTowerShape(t.type, t.x, t.y, TOWERS[t.type].color, t.level);
+    // the drawn angle eases toward the aim, taking the short way round
+    if (t.aim !== undefined) {
+      const from = t.ang ?? -Math.PI / 2, d = Math.atan2(Math.sin(t.aim - from), Math.cos(t.aim - from));
+      t.ang = from + d * 0.35;
+    }
+    const kick = Math.max(0, 1 - (clock - (t.shotAt ?? -9)) / 0.16);
+    drawTowerShape(t.type, t.x, t.y, TOWERS[t.type].color, t.level, t.ang ?? null, kick);
     ctx.fillStyle = "#e7ecf5";
     for (let k = 0; k < t.level; k++) ctx.fillRect(t.x + 0.12 + k * 0.1, t.y + 0.82, 0.07, 0.07);
     if (S.selTower === t) {
@@ -1162,9 +1525,11 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   }
 
   function drawCreep(c) {
-    const d = c.def, r = d.r;
-    ctx.globalAlpha = d.ghostly ? 0.55 : 1;
-    ctx.fillStyle = d.color;
+    const d = c.def, hot = clock - (c.hitAt ?? -9) < 0.07;
+    const r = d.rage ? d.r * (1 + 0.05 * Math.sin(clock * (5 + 14 * (1 - c.hp / c.maxHp)))) : d.r;
+    ctx.globalAlpha = d.ghostly && !hot ? 0.55 : 1;
+    // Reflects are already near-white, so they blink amber
+    ctx.fillStyle = hot ? (c.type === "reflect" ? "#ffb547" : "#ffffff") : d.color;
     if (c.bodies) {
       c.bodies.forEach((h, i) => {
         if (h <= 0) return;
@@ -1177,6 +1542,12 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       ctx.beginPath();
       if (c.type === "brute") {
         ctx.rect(c.x - r, c.y - r, r * 2, r * 2);
+      } else if (c.type === "titan") {
+        for (let k = 0; k < 8; k++) {
+          const a = Math.PI / 8 + k * Math.PI / 4;
+          ctx.lineTo(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r);
+        }
+        ctx.closePath();
       } else if (c.type === "runner") {
         ctx.moveTo(c.x, c.y - r * 1.3); ctx.lineTo(c.x + r, c.y + r); ctx.lineTo(c.x - r, c.y + r); ctx.closePath();
       } else if (c.type === "ghost") {
@@ -1195,6 +1566,12 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     if (c.type === "reflect") {
       ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 0.04;
       ctx.beginPath(); ctx.arc(c.x - r * 0.3, c.y - r * 0.3, r * 0.4, Math.PI * 1.1, Math.PI * 1.5); ctx.stroke();
+    }
+    if (c.type === "titan") {
+      // the core glows hotter as it is hurt and speeds up
+      const rage = 1 - c.hp / c.maxHp;
+      ctx.fillStyle = "rgb(" + Math.round(76 + 179 * rage) + "," + Math.round(5 + 205 * rage) + "," + Math.round(25 + 60 * rage) + ")";
+      ctx.beginPath(); ctx.arc(c.x, c.y, 0.14 + 0.1 * rage, 0, Math.PI * 2); ctx.fill();
     }
     if (c.type === "shield") {
       ctx.strokeStyle = "#1e40af"; ctx.lineWidth = 0.05;
@@ -1343,13 +1720,15 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     let key, html;
     if (S.selTower) {
       const t = S.selTower, def = TOWERS[t.type];
-      key = "t" + t.id + ":" + t.level;
+      const links = t.type === "beacon" ? beaconGroup(t).length : 0;
+      key = "t" + t.id + ":" + t.level + ":" + links;
       if (force || key !== infoKey) {
         infoKey = key;
         const ucost = upgradeCost(t);
         html = '<div class="big" style="font-size:16px;margin-bottom:6px">' + def.name + ' · level ' + t.level + '</div>' +
           '<dl><dt>Damage</dt><dd>' + Math.round(dmgOf(t)) + '</dd>' +
           '<dt>Range</dt><dd>' + rangeOf(t).toFixed(1) + ' tiles</dd>' +
+          (links ? '<dt>Linked</dt><dd>' + links + ' of ' + BEACON_MAX_LINK + '</dd><dt>Link bonus</dt><dd>' + linkMul(links).toFixed(2).replace(/\.?0+$/, "") + 'x damage</dd>' : '') +
           '<dt>Invested</dt><dd>' + t.spent + ' gold</dd></dl>' +
           '<div class="row"><button id="upBtn" type="button"></button><button id="sellBtn" type="button"></button></div>';
         els.info.className = "info";
@@ -1400,7 +1779,29 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     TOWER_ORDER.forEach(k => towerBtns[k].classList.toggle("on", S.selType === k));
   }
 
+  // what the next wave holds, and a heads-up when a special wave is close. Icons come from the creep guide
+  let creepIcons = null, previewKey = "";
+  function renderPreview() {
+    const w = S.wave + 1, key = S.over || w > MAX_WAVE ? "" : String(w);
+    if (key === previewKey) return;
+    previewKey = key;
+    const el = $("preview");
+    el.hidden = !key;
+    if (!key) return;
+    if (!creepIcons) {
+      creepIcons = {};
+      const dts = [...document.querySelectorAll("#menu .guide dt")];
+      for (const k in CREEPS) { const dt = dts.find(d => d.textContent.trim() === CREEPS[k].name); creepIcons[k] = dt ? dt.querySelector("svg").outerHTML : CREEPS[k].name; }
+    }
+    let soon = "";
+    for (let i = w + 1; i <= Math.min(MAX_WAVE, w + 2); i++) if (SPECIAL[i] && !soon) soon = '<span class="soon">Wave ' + i + ": " + SPECIAL[i].name + "</span>";
+    el.innerHTML = "<span>Next" + (SPECIAL[w] ? ": <b>" + SPECIAL[w].name + "</b>" : "") + "</span>" +
+      buildWave(w).map(([type, n]) => "<span>" + creepIcons[type] + n + "</span>").join("") + soon;
+  }
+
   function hud() {
+    renderPreview();
+    TOWER_ORDER.forEach(k => towerBtns[k].classList.toggle("poor", S.gold < TOWERS[k].cost));
     els.gold.textContent = S.gold;
     els.lives.textContent = S.lives;
     els.wave.textContent = S.wave;
@@ -1421,6 +1822,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
         ? "All 25 waves cleared with " + S.lives + " lives left."
         : "You lost all your lives on wave " + S.wave + ".";
       els.overlay.hidden = false;
+      showScore();
       sfx(S.over === "win" ? "win" : "lose");
       els.again.focus();
     }
@@ -1599,7 +2001,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   }
   els.call.addEventListener("click", callWave);
   els.speed.addEventListener("click", cycleSpeed);
-  els.again.addEventListener("click", () => { reset(); });
+  els.again.addEventListener("click", () => { if (MAPS[mapIdx].random) { rollRandom(); loadMap(mapIdx); } reset(); });
 
   // in-game menu: opens on tap, closes on any tap outside it
   els.menuBtn.addEventListener("click", e => { e.stopPropagation(); els.menu.hidden = !els.menu.hidden; });
@@ -1699,7 +2101,9 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       b.dataset.i = i;
       const cv = document.createElement("canvas");
       cv.width = 240; cv.height = 160;
+      if (m.random && !m.rows) rollRandom();
       drawMapPreview(cv, m.rows);
+      m.cv = cv;
       const label = document.createElement("span");
       label.textContent = m.name;
       b.append(cv, label);
@@ -1710,7 +2114,9 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     selectMap(0);
   }
   function selectMap(i) {
+    if (MAPS[i].random && !MAPS[i].rows) rollRandom();
     loadMap(i);
+    document.getElementById("wallRow").hidden = !MAPS[i].random;
     // selected map sits in the middle; the previous map peeks out on the left and the next on the right.
     // Only these three show, and the list wraps around.
     const n = MAPS.length;
@@ -1733,6 +2139,15 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   }
   els.mapPrev.addEventListener("click", () => stepMap(-1));
   els.mapNext.addEventListener("click", () => stepMap(1));
+  const wallSlider = document.getElementById("wallSlider");
+  wallSlider.addEventListener("input", () => {
+    wallCount = Number(wallSlider.value);
+    document.getElementById("wallVal").textContent = wallCount;
+    rollRandom();
+    if (mapIdx === RANDOM_IDX) loadMap(RANDOM_IDX);
+  });
+  document.getElementById("scoreBtn").addEventListener("click", () => { renderHigh(); document.getElementById("scorePanel").hidden = false; });
+  document.getElementById("scoreClose").addEventListener("click", () => { document.getElementById("scorePanel").hidden = true; });
   // How to play: the panel rises in, its list items follow one by one, and it drops away when closed
   let howAnim = null;
   function openHow() {
@@ -1754,9 +2169,42 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   els.howBtn.addEventListener("click", openHow);
   els.howClose.addEventListener("click", closeHow);
 
+  // the end-of-match bar: kills grow from the left, gold from the right, then the stars light up one by one
+  function mapLabel() {
+    return MAPS[mapIdx].random ? "Random, " + wallCount + " walls" : MAPS[mapIdx].name;
+  }
+  function showScore() {
+    const cleared = Object.keys(S.cleared).length;
+    const sc = scoreOf(S.kills, S.goldSpent, cleared, S.lives, S.wave);
+    if (!S.scored) {
+      S.scored = true;
+      recordScore({ pct: sc.pct, stars: sc.stars, kills: S.kills, gold: S.goldSpent, map: mapLabel(), won: S.over === "win", date: Date.now() });
+    }
+    const kf = document.getElementById("sKill"), gf = document.getElementById("sGold");
+    const stars = [...document.querySelectorAll("#sStars span")];
+    document.getElementById("sKills").textContent = S.kills;
+    document.getElementById("sGoldSp").textContent = S.goldSpent;
+    document.getElementById("sPct").textContent = sc.pct + "%";
+    const line = (label, val, pts, max) => "<span>" + label + " <b>" + val + "</b></span><span>" + pts.toFixed(0) + " / " + max + "</span>";
+    document.getElementById("sWave").innerHTML = line("Waves cleared", cleared + " of " + MAX_WAVE, sc.parts.waves, 60) +
+      line("Lives left", S.lives + " of " + START_LIVES, sc.parts.lives, 20) + line("Gold efficiency", sc.eff + "%", sc.parts.gold, 20);
+    document.getElementById("scoreBox").hidden = false;
+    const motion = MOTION_OK();
+    stars.forEach(s => s.classList.remove("on"));
+    kf.style.transition = gf.style.transition = motion ? "width 1.1s cubic-bezier(.2,.7,.2,1)" : "none";
+    kf.style.width = gf.style.width = "0%";
+    const fill = () => { kf.style.width = (sc.killShare * 100) + "%"; gf.style.width = ((1 - sc.killShare) * 100) + "%"; };
+    if (motion) requestAnimationFrame(() => requestAnimationFrame(fill)); else fill();
+    stars.forEach((s, i) => {
+      if (i >= sc.stars) return;
+      if (motion) setTimeout(() => s.classList.add("on"), 1100 + i * 160); else s.classList.add("on");
+    });
+  }
+
   // ---------- loop ----------
   function reset() {
     S = newState();
+    bits = []; pops = []; shake = hurt = 0;
     els.overlay.hidden = true;
     infoKey = "";
     focusEntrance();
@@ -1774,6 +2222,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       while (rem > 0 && !S.over) { const h = Math.min(0.05, rem); step(h); rem -= h; }
     }
     coast(dt);
+    tickFx(dt);
     draw();
     hud();
     positionTcard();
