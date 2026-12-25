@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Waveover">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Waveover</title>
 <meta name="claude:search" content="A single-player tower defense game set in a maze. Build towers, shape the path, and stop waves of creeps before they reach the exit. Six towers and six creep types, 25 waves, with a boss every fifth wave. Similar to classic maze-building tower defense games.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
@@ -65,18 +65,6 @@ button.on{border-color:var(--accent);background:#2b2540}
 .guide dt svg,.guide dt img{width:20px;height:20px;flex:none}
 .guide dd{margin:0 0 2px;color:var(--muted)}
 [hidden]{display:none !important}
-.home{position:fixed;inset:0;z-index:50;background-color:var(--bg);background-image:radial-gradient(ellipse at 50% 30%,rgba(255,181,71,.08),transparent 60%),linear-gradient(rgba(139,151,176,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(139,151,176,.07) 1px,transparent 1px);background-size:auto,40px 40px,40px 40px;overflow:hidden;padding:0;display:block}
-.home-inner{width:100%;max-width:560px}
-.home-title{margin:0;font:700 clamp(40px,11vh,68px)/1 'Space Grotesk',system-ui,sans-serif;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;text-shadow:0 0 18px rgba(255,181,71,.35)}
-.home-tag{color:var(--muted);text-align:center;margin:6px 0 18px}
-.hcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
-.hcard details{background:var(--panel-2);border-radius:8px;padding:6px 10px;margin-top:6px}
-.hcard summary{cursor:pointer;font-weight:600;padding:4px 0}
-.maps{position:relative;height:270px;margin-top:6px}
-.mapcard{position:absolute;top:0;width:62%;display:grid;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);font-size:13px;transition:left .25s ease, opacity .25s ease;box-shadow:0 6px 16px rgba(0,0,0,.4);cursor:pointer}
-.mapcard.on{border-color:var(--accent)}
-.mapcard canvas{width:100%;height:auto;aspect-ratio:3/2;border-radius:6px;display:block}
-.mapcard.blank{display:grid;place-items:center;min-height:120px;border-style:dashed;color:var(--muted);text-align:center;background:transparent}
 .howto{margin:0;padding-left:20px;color:var(--muted);display:grid;gap:6px}
 .overlay{position:fixed;inset:0;z-index:40;background:rgba(5,8,16,.78);display:flex;align-items:center;justify-content:center;padding:16px}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;max-width:340px;text-align:center}
@@ -111,10 +99,21 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 .preview span{display:inline-flex;align-items:center;gap:3px}
 .preview svg{width:13px;height:13px;flex:none}
 .preview b{color:var(--accent)}
-.preview .soon{color:var(--muted)}
+.preview .soon{flex-basis:100%;color:var(--muted);flex-wrap:wrap}
+.preview em{font-style:normal;color:#ffd27a}
 .banner{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);opacity:0;z-index:6;pointer-events:none;text-align:center;white-space:nowrap;text-shadow:0 2px 14px #000,0 0 3px #000;font-family:'Space Grotesk',system-ui,sans-serif}
 .banner small{display:block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
 .banner strong{font-size:clamp(26px,9vh,40px)}
+.dockleft .pausebtn{min-width:40px;display:grid;place-items:center;align-self:stretch}
+.pausebtn svg{width:14px;height:14px;fill:currentColor}
+.pausebtn .ig,.pausebtn[aria-pressed=true] .ip{display:none}
+.pausebtn[aria-pressed=true] .ig{display:inline}
+.dockleft .pausebtn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#141b2d}
+.speeds{display:flex}
+.dockleft .speeds button{min-width:38px;border-radius:0;margin-left:-1px}
+.dockleft .speeds button:first-child{border-radius:8px 0 0 8px;margin-left:0}
+.dockleft .speeds button:last-child{border-radius:0 8px 8px 0}
+.dockleft .speeds button.on{background:var(--accent);border-color:var(--accent);color:#141b2d;text-shadow:none}
 .wavetxt{font-size:12px;color:var(--muted);white-space:nowrap;text-shadow:0 1px 3px #000}
 .tray{flex:1;min-height:0;pointer-events:auto;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;padding:2px;scrollbar-width:none}
 .tray::-webkit-scrollbar{display:none}
@@ -138,30 +137,14 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 @media (max-height:350px){.tray button{min-height:32px}.tray button span:not(.c){display:none}.tray button svg{height:min(24px,7vh)}}
 @media (max-height:400px){.box{padding:12px 22px;max-height:calc(100vh - 16px);box-sizing:border-box;overflow:auto}.overlay{padding:8px}.box p{margin-bottom:8px}.scorebox{margin-bottom:8px}.sstars{font-size:22px;margin-top:0;line-height:1.2}.sside{margin:3px 0 0}.spct{line-height:1.2;margin:0}.swave{margin-top:2px;gap:0 16px}}
 @media (orientation:portrait){.msg{bottom:140px}}
-/* home: pixel scene with a plain centred menu */
-.home{position:fixed;inset:0;z-index:50;background-color:var(--bg);background-image:radial-gradient(ellipse at 50% 30%,rgba(255,181,71,.08),transparent 60%),linear-gradient(rgba(139,151,176,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(139,151,176,.07) 1px,transparent 1px);background-size:auto,40px 40px,40px 40px;overflow:hidden;padding:0;display:block}
-.home-menu{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;box-sizing:border-box;text-align:center}
-.home-title{margin:0;font:700 clamp(40px,11vh,68px)/1 'Space Grotesk',system-ui,sans-serif;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;text-shadow:0 0 18px rgba(255,181,71,.35)}
-.menu-list{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:6px}
 .mi{background:none;border:0;border-radius:0;padding:4px 12px;font:600 clamp(16px,4.5vh,22px)/1.2 'Space Grotesk',system-ui,sans-serif;color:var(--fg);cursor:pointer;letter-spacing:.1em;text-transform:uppercase}
 .mi:hover,.mi:focus-visible{color:var(--accent);outline:none}
-#startBtn:hover::before,#startBtn:focus-visible::before,#howBtn:hover::before,#howBtn:focus-visible::before,#howClose:hover::before,#howClose:focus-visible::before{content:"\25B6  "}
-.mapsel{display:flex;align-items:center;gap:6px;width:min(92vw,440px)}
-.mapsel .mi{padding:2px 8px;font-size:30px}
-.mapsel .mi::before{content:none}
-.maps{position:relative;flex:1;height:190px}
-.mapcard{width:50%}
 .howpanel{position:absolute;inset:0;z-index:20;background:rgba(8,14,28,.94);overflow:auto;padding:24px 16px;box-sizing:border-box;text-align:left}
 .howpanel-inner{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
 .howpanel .howto{font-size:14px}
 .howpanel details{background:var(--panel-2);border-radius:8px;padding:6px 10px;margin-top:4px}
 .howpanel summary{cursor:pointer;font-weight:600;padding:4px 0}
 #howClose{align-self:center;margin-top:8px}
-.wallrow{display:flex;align-items:center;gap:10px;width:min(92vw,440px);font-size:13px;color:var(--muted)}
-.wallrow[hidden]{display:none}
-.wallrow input{flex:1;accent-color:var(--accent)}
-.wallrow b{color:var(--fg);min-width:2.2em;text-align:right}
-.menu-row{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
 .scorebox{margin:0 0 14px}
 .scorebox[hidden]{display:none}
 .sbar{position:relative;display:flex;height:16px;border-radius:8px;background:var(--panel-2);overflow:hidden;border:1px solid var(--line)}
@@ -176,8 +159,60 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 .spct{font:700 22px 'Space Grotesk',system-ui,sans-serif;margin-top:2px}
 .swave{display:grid;grid-template-columns:1fr auto;gap:2px 16px;text-align:left;font-size:12px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
 .swave b{color:var(--fg)}
-.hrow{font-size:14px;padding:6px 0;border-bottom:1px solid var(--line);text-align:left}
+.hrow{display:grid;grid-template-columns:1.2em 3.2em auto 1fr;gap:12px;align-items:baseline;font-size:15px;padding:8px 0;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}
+.hrow .n,.hrow .m{color:var(--muted)} .hrow .p{font-weight:700} .hrow .st{color:var(--accent);letter-spacing:2px}
 #scorePanel .label{margin-top:0}
+/* home: the menu sits over a live match on the selected map */
+.athome header.top,.athome .dock,.athome .msg,.athome .banner,.athome .tcard{visibility:hidden}
+.home{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse 75% 95% at 28% 45%,rgba(8,12,24,.9),rgba(8,12,24,.62) 70%,rgba(8,12,24,.72))}
+.home-menu{height:100%;box-sizing:border-box;overflow:auto;display:grid;grid-template:"logo more" auto "play map" 1fr / minmax(0,1fr) minmax(0,1.05fr);gap:10px 28px;padding:12px max(20px,env(safe-area-inset-right,0px)) 14px max(20px,env(safe-area-inset-left,0px));max-width:1040px;margin:0 auto}
+.logo{grid-area:logo;margin:0;align-self:start}
+.logo canvas{display:block;width:100%;height:auto;aspect-ratio:45/9;border:0;border-radius:0;background:none;cursor:default}
+.home-play{grid-area:play;display:flex;flex-direction:column;justify-content:center;gap:10px;max-width:340px;width:100%}
+.cta{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;padding:8px 18px;border-radius:12px;border:1px solid var(--accent);background:rgba(11,16,32,.75);color:var(--accent);font-family:'Space Grotesk',system-ui,sans-serif}
+.cta b{font-size:19px;line-height:1.2}
+.cta small{font:400 12px/1.3 Inter,system-ui,sans-serif;opacity:.85}
+.cta.main{background:var(--accent);color:#1a1405;box-shadow:0 0 26px rgba(255,181,71,.35)}
+.cta.main:hover{background:#ffc56e}
+.cta:active{transform:translateY(1px)}
+.home-map{grid-area:map;display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:0}
+.mapsel{display:flex;align-items:center;gap:4px}
+.arrow{flex:none;width:40px;height:56px;padding:0;display:grid;place-items:center;background:none;border-color:transparent}
+.arrow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.maps{position:relative;flex:1;display:grid;overflow:hidden;padding:6px 0}
+.mapcard{grid-area:1/1;position:relative;width:min(56%,calc((100vh - 168px)*1.4));min-width:150px;justify-self:start;display:grid;grid-template-columns:1fr auto;gap:5px 8px;padding:7px;border-radius:11px;background:var(--panel-2);font-size:14px;text-align:left;left:50%;transform:translateX(-50%) scale(.84);transition:left .28s cubic-bezier(.2,.7,.2,1),transform .28s cubic-bezier(.2,.7,.2,1),opacity .28s}
+.mapcard.on{border-color:var(--accent);transform:translateX(-50%);box-shadow:0 0 22px rgba(255,181,71,.22)}
+.mapcard canvas{grid-column:1/-1;width:100%;height:auto;aspect-ratio:3/2;border:0;border-radius:6px;display:block;cursor:inherit}
+.mapcard .best{color:var(--muted);font-weight:400;font-size:12px;align-self:center;white-space:nowrap}
+.mapcard .best i{font-style:normal;color:var(--accent);letter-spacing:1px}
+.diffs{display:flex;align-self:center;width:min(100%,300px)}
+.diffs button{flex:1;min-height:38px;border-radius:0;margin-left:-1px;background:rgba(27,36,57,.85)}
+.diffs button:first-child{border-radius:9px 0 0 9px;margin-left:0}
+.diffs button:last-child{border-radius:0 9px 9px 0}
+.diffs button.on{background:var(--fg);border-color:var(--fg);color:#141b2d}
+.wallrow{display:flex;align-items:center;gap:10px;align-self:center;width:min(100%,300px);font-size:13px;color:var(--muted)}
+.wallrow.off{visibility:hidden}
+.wallrow input{flex:1;min-width:0;accent-color:var(--accent)}
+.wallrow b{color:var(--fg);min-width:2.2em;text-align:right}
+.home-more{grid-area:more;display:flex;justify-content:flex-end;align-items:start;gap:6px;flex-wrap:wrap}
+.home-more button{background:rgba(27,36,57,.7);min-height:36px}
+.snd{width:40px;padding:0;display:grid;place-items:center}
+.snd svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.snd[aria-pressed=true] .x,.snd[aria-pressed=false] .w{display:none}
+.snd[aria-pressed=false]{color:var(--muted)}
+.home .howpanel{padding-top:20px}
+#confirm{z-index:60}
+#confirm .row{justify-content:center}
+@media (orientation:portrait){
+  .home{background:rgba(8,12,24,.74)}
+  .home-menu{grid-template:"more" auto "logo" auto "map" auto "play" auto / minmax(0,1fr);align-content:space-evenly;justify-items:center;gap:18px;max-width:520px}
+  .home-more{justify-content:center}
+  .logo,.home-map{width:100%}
+  .mapcard{width:62%}
+}
+@media (orientation:landscape) and (max-height:350px){.home-menu{gap:6px 24px;padding-block:8px}.home-map{gap:6px}.cta{min-height:46px}.diffs button{min-height:34px}}
+@media (min-height:600px) and (orientation:landscape){.home-menu{align-content:center;grid-template-rows:auto auto;gap:36px 48px}}
+@media (prefers-reduced-motion:reduce){.mapcard{transition:none}}
 </style>
 </head>
 <body>
@@ -201,7 +236,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
           <dt><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#67e8f9"/></svg>Frost</dt><dd>No damage. Slows creeps in range: 60% at level 1, down to 30% at level 4. Stacks up to 3 times, but never below 15% speed. Ghosts take half the slow.</dd>
           <dt><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4" fill="#facc15"/><circle cx="8" cy="8" r="6.8" fill="none" stroke="#facc15" stroke-width="1.2"/></svg>Laser</dt><dd>Touching Lasers link and drain one target together. Each extra Laser gives the whole set +25% damage, up to 6 links. A full set of 6 gets another 1.5x on top.</dd>
           <dt><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" fill="#f472b6"/><circle cx="8" cy="8" r="6.5" fill="none" stroke="#f472b6" stroke-width="1.5"/></svg>Pulse</dt><dd>Splits its damage evenly between every creep in range. One lone creep takes it all.</dd>
-          <dt><svg viewBox="0 0 16 16"><path d="M8 1 L9.6 6.4 L15 8 L9.6 9.6 L8 15 L6.4 9.6 L1 8 L6.4 6.4 Z" fill="#f0abfc"/></svg>Beacon</dt><dd>Costs 500. Shoots nothing, with a large range like the Railgun. Towers in range get +5% damage, +5% fire rate and +5% kill gold per Beacon level, up to +20% at level 4. Only the strongest Beacon in range counts.</dd>
+          <dt><svg viewBox="0 0 16 16"><path d="M8 1 L9.6 6.4 L15 8 L9.6 9.6 L8 15 L6.4 9.6 L1 8 L6.4 6.4 Z" fill="#f0abfc"/></svg>Beacon</dt><dd>Costs 250. Shoots nothing, with a large range like the Railgun. Per Beacon level, towers in range get +10% damage, +10% fire rate and +5% kill gold. Level 4 gives +40%, +40% and +20%. Only the strongest Beacon in range counts.</dd>
         </dl>
       </details>
       <details>
@@ -219,8 +254,9 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
           <dt><svg viewBox="0 0 16 16"><polygon points="5,1 11,1 15,5 15,11 11,15 5,15 1,11 1,5" fill="#fb7185"/><circle cx="8" cy="8" r="2.5" fill="#4c0519"/></svg>Titan</dt><dd>Boss of wave 13. Speeds up the more you hurt it, and shrugs off part of the Frost slow. Costs 5 lives if it gets out.</dd>
         </dl>
       </details>
+      <button id="musicItem" type="button">Music: on</button>
       <button id="resetItem" type="button">Reset run</button>
-      <button id="backItem" type="button">Back to menu</button>
+      <button id="backItem" type="button">Save and quit to menu</button>
     </div>
   </div>
 </header>
@@ -237,8 +273,9 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 
   <footer class="dock">
     <div class="dockleft">
+      <button id="pauseBtn" class="pausebtn" type="button" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="ip" d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/><path class="ig" d="M4 2l10 6-10 6z"/></svg></button>
       <button id="callBtn" type="button">Call next wave</button>
-      <button id="speedBtn" type="button">1× speed</button>
+      <div id="speeds" class="speeds" role="group" aria-label="Game speed"></div>
       <button id="muteBtn" type="button">Sound on</button>
       <div class="waveinfo">
         <div id="next" class="wavetxt">&nbsp;</div>
@@ -267,31 +304,38 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 
 <div id="confirm" class="overlay" hidden>
   <div class="box">
-    <h2>Leave this run?</h2>
-    <p>Your progress in this run will be lost.</p>
+    <h2>Start a new run?</h2>
+    <p id="confirmText"></p>
     <div class="row">
-      <button id="leaveBtn" type="button">Leave run</button>
-      <button id="stayBtn" type="button">Keep playing</button>
+      <button id="leaveBtn" type="button">New run</button>
+      <button id="stayBtn" type="button">Keep my run</button>
     </div>
   </div>
 </div>
 
 <div id="home" class="home">
   <div class="home-menu">
-    <h1 class="home-title">Waveover</h1>
-    <nav class="menu-list" aria-label="Main menu">
-      <button id="startBtn" class="mi" type="button">Start game</button>
-      <div class="mapsel">
-        <button id="mapPrev" class="mi" type="button" aria-label="Previous map">&lsaquo;</button>
-        <div id="maps" class="maps"></div>
-        <button id="mapNext" class="mi" type="button" aria-label="Next map">&rsaquo;</button>
-      </div>
-      <div id="wallRow" class="wallrow" hidden><span>Walls</span><input id="wallSlider" type="range" min="20" max="50" step="1" value="35" aria-label="Number of walls"><b id="wallVal">35</b></div>
-      <div class="menu-row">
-        <button id="scoreBtn" class="mi" type="button">High scores</button>
-        <button id="howBtn" class="mi" type="button">How to play</button>
-      </div>
+    <h1 class="logo"><canvas id="logo" role="img" aria-label="Waveover"></canvas></h1>
+    <nav class="home-play" aria-label="Main menu">
+      <button id="contBtn" class="cta" type="button" hidden><b>Continue</b><small id="contInfo"></small></button>
+      <button id="startBtn" class="cta" type="button"><b id="startLabel">Start game</b></button>
     </nav>
+    <div class="home-map">
+      <div class="mapsel">
+        <button id="mapPrev" class="arrow" type="button" aria-label="Previous map"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5L5 8l5.5 5.5"/></svg></button>
+        <div id="maps" class="maps"></div>
+        <button id="mapNext" class="arrow" type="button" aria-label="Next map"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 2.5L11 8l-5.5 5.5"/></svg></button>
+      </div>
+      <div id="diffs" class="diffs" role="group" aria-label="Difficulty"></div>
+      <div id="wallRow" class="wallrow"><span>Walls</span><input id="wallSlider" type="range" min="20" max="50" step="1" value="35" aria-label="Number of walls"><b id="wallVal">35</b></div>
+    </div>
+    <div class="home-more">
+      <button id="scoreBtn" type="button">High scores</button>
+      <button id="howBtn" type="button">How to play</button>
+      <button id="homeMute" class="snd" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path class="w" d="M10.3 5.6a3.4 3.4 0 010 4.8M12.3 3.6a6.2 6.2 0 010 8.8"/><path class="x" d="M10.5 6l4 4m0-4l-4 4"/></svg></button>
+      <button id="homeMusic" class="snd" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 12V3.5l7-1.5v8.5"/><circle cx="4.3" cy="12" r="1.8" fill="currentColor"/><circle cx="11.3" cy="10.5" r="1.8" fill="currentColor"/><path class="x" d="M2 2l12 12"/></svg></button>
+    </div>
+  </div>
     <div id="howPanel" class="howpanel" hidden>
       <div class="howpanel-inner">
         <div class="label">How to play</div>
@@ -306,16 +350,14 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
         <button id="howClose" class="mi" type="button">Back</button>
       </div>
     </div>
-  </div>
-</div>
-
 <div id="scorePanel" class="howpanel" hidden>
   <div class="howpanel-inner">
-    <div class="label">High scores on this phone</div>
+    <div class="label">High scores on this phone · <span id="scoreDiff">Normal</span></div>
     <div id="scoreList"></div>
     <p class="muted">Waves cleared are worth 60, lives left 20, and getting your kills with less gold 20. You need a win for 4 or 5 stars.</p>
     <button id="scoreClose" class="mi" type="button">Back</button>
   </div>
+</div>
 </div>
 
 <script>
@@ -327,13 +369,26 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   const BASE_SPEED = 1.6, BASE_HP = 18.5, HP_GROWTH = 1.25, START_GOLD = 40, START_LIVES = 20, SELL_REFUND = 0.5;
   const HEAT_STEP = 0.3, HEAT_NEIGH = 0.15, HEAT_MAX = 4, HEAT_DECAY = 0.97;
   const BOSS_EVERY = 5, WAVE_TIMEOUT = 60, PREP_TIME = 12, FIRST_PREP = 20;
-  const SPEEDS = [1, 2, 4, 8, 16];
+  const SPEEDS = [1, 2, 4, 8];
   const FROST_MAX_STACKS = 3, FROST_MIN_SPEED = 0.15, BEACON_LINK_BONUS = 0.25, BEACON_MAX_LINK = 6;
   const HERD_PACK_R = 2.5, HERD_MAX_SPEED = 2;
   const MORTAR_FLIGHT = 0.7, BOMB_STUN = 2.5, BEACON_FULL_BONUS = 1.5;
   const INTEREST_RATE = 0.10, LEVEL_DMG = [1, 1.5, 2.25, 4.5];
   const FROST_SLOW = [0.6, 0.5, 0.4, 0.3];
-  function cycleSpeed() { const i = SPEEDS.indexOf(S.speedMul); S.speedMul = SPEEDS[(i + 1) % SPEEDS.length]; }
+  // difficulty changes creep HP (start and growth per wave) and starting gold. Normal is the original balance
+  const DIFFS = {
+    easy: { name: "Easy", hp: 0.85, growth: 1.2, gold: 60 },
+    normal: { name: "Normal", hp: 1, growth: HP_GROWTH, gold: START_GOLD },
+    hard: { name: "Hard", hp: 1.1, growth: 1.27, gold: START_GOLD },
+  };
+  let diff = "normal";
+  try { const d = localStorage.getItem("waveover-difficulty"); if (DIFFS[d]) diff = d; } catch (_) {}
+  // before a special wave the game drops to 1x, once per wave, so there is time to react. Speeding up again is up to the player
+  function slowFor(w) {
+    if (!SPECIAL[w] || S.slowed === w) return;
+    S.slowed = w;
+    if (S.speedMul > 1) { S.speedMul = 1; flash("Slowed to 1×. Wave " + w + " is special"); }
+  }
   // the game is frozen whenever the in-game menu is open
   function isPaused() { return atHome || !document.getElementById("menu").hidden || !document.getElementById("confirm").hidden; }
 
@@ -485,16 +540,27 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   function loadHigh() {
     try { const a = JSON.parse(localStorage.getItem(HI_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (_) { return []; }
   }
+  const diffOf = r => r.diff || "normal"; // scores from before difficulty modes count as Normal
+  const mapKey = r => r.map.split(",")[0]; // "Random, 35 walls" counts as Random
   function recordScore(entry) {
     const list = loadHigh();
     list.push(entry);
     list.sort((a, b) => b.pct - a.pct || b.kills - a.kills);
-    try { localStorage.setItem(HI_KEY, JSON.stringify(list.slice(0, 5))); } catch (_) {}
+    // keep the top 5 of each difficulty, plus the best run on each map
+    const count = {}, seen = {};
+    const kept = list.filter(r => {
+      const d = diffOf(r), m = d + "|" + mapKey(r), first = !seen[m];
+      seen[m] = true; count[d] = (count[d] || 0) + 1;
+      return first || count[d] <= 5;
+    });
+    try { localStorage.setItem(HI_KEY, JSON.stringify(kept)); } catch (_) {}
   }
+  const bestOn = (map, d) => loadHigh().filter(r => diffOf(r) === d && mapKey(r) === map).sort((a, b) => b.pct - a.pct)[0];
   function renderHigh() {
     const el = document.getElementById("scoreList");
+    document.getElementById("scoreDiff").textContent = DIFFS[diff].name;
     el.textContent = "";
-    const list = loadHigh();
+    const list = loadHigh().filter(r => diffOf(r) === diff).slice(0, 5);
     if (!list.length) {
       const p = document.createElement("p");
       p.className = "muted";
@@ -505,7 +571,9 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     list.forEach((r, i) => {
       const row = document.createElement("div");
       row.className = "hrow";
-      row.textContent = (i + 1) + ". " + r.pct + "%  " + "★".repeat(r.stars) + "☆".repeat(5 - r.stars) + "  " + r.map + (r.won ? "" : " (lost)");
+      for (const [cls, text] of [["n", i + 1], ["p", r.pct + "%"], ["st", "★".repeat(r.stars) + "☆".repeat(5 - r.stars)], ["m", r.map + (r.won ? "" : " (lost)")]]) {
+        const c = document.createElement("span"); c.className = cls; c.textContent = text; row.appendChild(c);
+      }
       el.appendChild(row);
     });
   }
@@ -518,7 +586,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     frost:  { name: "Frost",  cost: 40, range: 3,   cd: 0.5, dmg: 0,  color: "#67e8f9", desc: "No damage. Slows creeps in range to 60%, down to 30% at level 4. Stacks up to 3 times, but never slows a creep below 15% speed.", slowDur: 0.6 },
     beacon: { name: "Laser", cost: 50, range: 3.5, cd: 0.6, dmg: 3,  color: "#facc15", desc: "Touching Lasers link and drain one target together. Each extra Laser gives the whole set +25% damage. A full set of 6 gets another 1.5x and a gold border." },
     pulse:  { name: "Pulse",  cost: 70, range: 2.5, cd: 1.2, dmg: 40, color: "#f472b6", desc: "Splits its damage evenly between every creep in range. One lone creep takes it all." },
-    aura:   { name: "Beacon", cost: 500, range: 7, cd: 1, dmg: 0, color: "#f0abfc", aura: true, desc: "No shots. Towers in range get +5% damage, +5% fire rate and +5% kill gold per Beacon level, up to +20% at level 4. Only the strongest Beacon in range counts." },
+    aura:   { name: "Beacon", cost: 250, range: 7, cd: 1, dmg: 0, color: "#f0abfc", aura: true, desc: "No shots. Per Beacon level, towers in range get +10% damage, +10% fire rate and +5% kill gold. Level 4 gives +40%, +40% and +20%. Only the strongest Beacon in range counts." },
   };
 
   const CREEPS = {
@@ -560,12 +628,47 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   function newState() {
     nid = 0;
     return {
-      t: 0, gold: START_GOLD, lives: START_LIVES, wave: 0, over: null, speedMul: 1, paused: false, kills: 0, goldSpent: 0, scored: false,
+      t: 0, diff, gold: DIFFS[diff].gold, lives: START_LIVES, wave: 0, over: null, speedMul: 1, paused: false, kills: 0, goldSpent: 0, scored: false,
       towers: [], towerAt: new Map(), creeps: [], spawns: [],
       nextIn: FIRST_PREP, waveStart: {}, pending: {}, alive: {}, cleared: {},
       heat: new Float64Array(W * H), field: new Float64Array(W * H), dirty: true, decayAcc: 0,
       selType: null, selTower: null, hover: null, preview: null, lastType: "dart", fx: [], shells: [],
     };
+  }
+
+  // ---------- saving: one run in progress, kept on this phone ----------
+  // Everything needed to pick the run up mid-wave. Shells in the air and effects are left out.
+  const SAVE_KEY = "waveover-run-1";
+  function saveRun() {
+    if (S.demo || S.over || (S.wave === 0 && !S.towers.length)) return;
+    const pick = (o, keys) => Object.fromEntries(keys.map(k => [k, o[k]]));
+    const data = pick(S, ["t", "diff", "gold", "lives", "wave", "kills", "goldSpent", "nextIn", "waveStart", "pending", "alive", "cleared", "spawns", "slowed", "decayAcc"]);
+    data.map = mapIdx; data.walls = wallCount; data.nid = nid;
+    if (MAPS[mapIdx].random) data.rows = MAPS[mapIdx].rows;
+    data.heat = [...S.heat].map(h => Math.round(h * 1000) / 1000);
+    data.towers = S.towers.map(t => pick(t, ["id", "type", "x", "y", "level", "spent", "cd", "stun"]));
+    data.creeps = S.creeps.filter(c => c.alive).map(c => pick(c, ["id", "type", "wave", "x", "y", "tgt", "hp", "maxHp", "bodies", "bodyMax", "frost", "fv"]));
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (_) {}
+  }
+  function readSave() {
+    try {
+      const d = JSON.parse(localStorage.getItem(SAVE_KEY));
+      return d && MAPS[d.map] && DIFFS[d.diff] && Array.isArray(d.towers) && Array.isArray(d.creeps) && d.towers.every(t => TOWERS[t.type]) && d.creeps.every(c => CREEPS[c.type]) ? d : null;
+    } catch (_) { return null; }
+  }
+  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (_) {} }
+  // puts a saved run on the board, paused
+  function restoreRun(d) {
+    if (d.rows) { MAPS[d.map].rows = d.rows; wallCount = d.walls; }
+    loadMap(d.map);
+    S = newState();
+    for (const k of ["t", "diff", "gold", "lives", "wave", "kills", "goldSpent", "nextIn", "waveStart", "pending", "alive", "cleared", "spawns", "slowed", "decayAcc"]) S[k] = d[k];
+    S.heat = Float64Array.from(d.heat);
+    S.towers = d.towers;
+    for (const t of S.towers) S.towerAt.set(idx(t.x, t.y), t);
+    S.creeps = d.creeps.map(c => ({ ...c, def: CREEPS[c.type], alive: true }));
+    nid = d.nid;
+    S.paused = true;
   }
 
   // ---------- pathing ----------
@@ -630,14 +733,13 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     return ghostCache.tiles;
   }
 
-  function routeExists() {
-    const seen = new Uint8Array(W * H);
-    const q = [idx(ENT.x, ENT.y)];
+  // would everyone still have a way out? Floods back from OUT, then checks IN and every creep already walking.
+  // Returns "" when all is well, "route" when IN is cut off, "creep" when a creep would be walled in
+  function cutOff() {
+    const seen = new Uint8Array(W * H), q = [idx(EXT.x, EXT.y)];
     seen[q[0]] = 1;
     while (q.length) {
-      const i = q.pop();
-      const x = i % W, y = (i / W) | 0;
-      if (x === EXT.x && y === EXT.y) return true;
+      const i = q.pop(), x = i % W, y = (i / W) | 0;
       for (const [dx, dy] of DIRS) {
         const nx = x + dx, ny = y + dy;
         if (!inb(nx, ny) || blocked(nx, ny)) continue;
@@ -645,7 +747,9 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
         if (!seen[ni]) { seen[ni] = 1; q.push(ni); }
       }
     }
-    return false;
+    if (!seen[idx(ENT.x, ENT.y)]) return "route";
+    for (const c of S.creeps) if (c.alive && !seen[idx(Math.floor(c.x), Math.floor(c.y))]) return "creep";
+    return "";
   }
 
   function addHeat(x, y) {
@@ -668,12 +772,12 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   const SPECIAL = {
     7: { name: "Stampede", mix: { grunt: 0.3, runner: 0.7 } },
     9: { name: "Swarm tide", mix: { grunt: 0.4, swarm: 0.6 } },
-    11: { name: "Ghost march", mix: { grunt: 0.5, ghost: 0.5 } },
+    11: { name: "Ghost march", mix: { grunt: 0.45, herd: 0.27, ghost: 0.28 } },
     13: { name: "The Titan", boss: "titan", mix: { grunt: 0.6, shield: 0.4 } },
-    16: { name: "Hall of mirrors", mix: { grunt: 0.4, reflect: 0.6 } },
+    16: { name: "Hall of mirrors", mix: { grunt: 0.4, herd: 0.3, reflect: 0.3 } },
     18: { name: "Demolition", mix: { shield: 0.4, bomber: 0.6 } },
     21: { name: "Great stampede", mix: { herd: 0.5, runner: 0.5 } },
-    23: { name: "Ghosts and mirrors", mix: { grunt: 0.3, ghost: 0.35, reflect: 0.35 } },
+    23: { name: "Ghosts and mirrors", mix: { grunt: 0.35, herd: 0.25, ghost: 0.2, reflect: 0.2 } },
   };
   function buildWave(w) {
     const sp = SPECIAL[w], base = normalWave(w);
@@ -700,7 +804,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   }
 
   function startWave() {
-    sfx("wave");
+    sfx(SPECIAL[S.wave + 1] || (S.wave + 1) % BOSS_EVERY === 0 ? "special" : "wave");
     // gold banked between waves earns interest
     const interest = Math.floor(S.gold * INTEREST_RATE);
     if (interest > 0) S.gold += interest;
@@ -722,13 +826,14 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     }
     S.spawns.sort((a, b) => a.t - b.t);
     flash("Wave " + w + " incoming");
+    slowFor(w); // late waves can start with no countdown
     if (SPECIAL[w]) banner("Wave " + w, SPECIAL[w].name);
     else if (w % BOSS_EVERY === 0) banner("Wave " + w, w === MAX_WAVE ? "Last stand" : "Brutes");
   }
 
   function spawnCreep(type, w) {
     const def = CREEPS[type];
-    const unit = Math.round(BASE_HP * def.hp * Math.pow(HP_GROWTH, w - 1));
+    const unit = Math.round(BASE_HP * DIFFS[S.diff].hp * def.hp * Math.pow(DIFFS[S.diff].growth, w - 1));
     // a swarm is several bodies sharing one position; each body has its own HP
     const bodies = def.swarm ? Array(def.swarm).fill(unit) : null;
     const maxHp = bodies ? unit * def.swarm : unit;
@@ -738,6 +843,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
       hp: maxHp, maxHp, bodies, bodyMax: unit, slowT: 0, slowF: 1, fv: 0,
     };
     c.fv = S.field[idx(ENT.x, ENT.y)];
+    if (def.rage) sfx("titan");
     S.creeps.push(c);
     S.pending[w]--;
     S.alive[w]++;
@@ -769,7 +875,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   function leak(c) {
     c.alive = false;
     S.alive[c.wave]--;
-    sfx("leak");
+    sfx("leak", 90, undefined, c.bodies ? 3 : c.def.lives || 1);
     const lost = c.bodies ? c.bodies.filter(h => h > 0).length : c.def.lives || 1;
     S.lives -= lost;
     flash(c.def.name + " got out. -" + lost + (lost === 1 ? " life" : " lives"));
@@ -796,6 +902,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     S.gold += gold;
     S.kills++;
     addHeat(tx, ty);
+    if (c.def.rage || c.type === "brute") sfx("bigkill", 120, c.x); else sfx("kill", 45, c.x);
     popGold(c.x, c.y, gold, gold > base);
     burst(c.x, c.y, c.def.color, c.def.rage ? 60 : c.type === "brute" ? 26 : c.bodies ? 4 : 8, c.def.r > 0.3 ? 4 : 2.2);
     if (c.def.rage && !calm.matches) shake = 1;
@@ -810,7 +917,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 
   // a Bomber's death stuns every tower in its blast radius, so they stop firing for a few seconds
   function explode(c) {
-    sfx("boom");
+    sfx("boom", 80, c.x);
     for (const t of S.towers) {
       const cc = center(t);
       if (Math.hypot(cc.x - c.x, cc.y - c.y) <= c.def.boom) t.stun = S.t + BOMB_STUN;
@@ -860,19 +967,24 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     const tx = Math.floor(c.x), ty = Math.floor(c.y);
     if (tx === EXT.x && ty === EXT.y) { leak(c); return; }
     c.fv = S.field[idx(tx, ty)];
-    if (!c.tgt) { c.tgt = nextTile(c); if (!c.tgt) return; }
     let spd = c.def.speed * BASE_SPEED * slowFactor(c);
     if (c.type === "herd") spd *= herdSpeed(c);
     if (c.def.rage) spd *= 1 + c.def.rage * (1 - Math.max(0, c.hp) / c.maxHp); // the Titan speeds up as it is hurt
-    const dx = c.tgt.x - c.x, dy = c.tgt.y - c.y, d = Math.hypot(dx, dy), step = spd * dt;
-    if (d <= step) { c.x = c.tgt.x; c.y = c.tgt.y; c.tgt = null; }
-    else { c.x += dx / d * step; c.y += dy / d * step; }
+    // what is left of the step after reaching a tile carries on to the next one, so creeps are as fast at 8x as at 1x
+    for (let left = spd * dt; left > 1e-9;) {
+      if (!c.tgt) { c.tgt = nextTile(c); if (!c.tgt) return; }
+      const dx = c.tgt.x - c.x, dy = c.tgt.y - c.y, d = Math.hypot(dx, dy);
+      if (d > left) { c.x += dx / d * left; c.y += dy / d * left; return; }
+      c.x = c.tgt.x; c.y = c.tgt.y; c.tgt = null;
+      left -= d;
+      if (Math.floor(c.x) === EXT.x && Math.floor(c.y) === EXT.y) { leak(c); return; }
+    }
   }
 
   // ---------- towers ----------
   const rangeOf = t => TOWERS[t.type].range * (1 + 0.1 * (t.level - 1));
-  // Beacon buffs: the strongest Beacon in range sets the bonus (5% per its level). Beacons do not stack.
-  const AURA_STEP = 0.05;
+  // Beacon buffs: the strongest Beacon in range sets the bonus (per level: AURA_STEP damage and fire rate, AURA_GOLD kill gold). Beacons do not stack.
+  const AURA_STEP = 0.10, AURA_GOLD = 0.05;
   function auraOf(t) {
     const none = { dmg: 0, rate: 0, gold: 0 };
     if (TOWERS[t.type].aura) return none;
@@ -885,7 +997,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     }
     if (!lvl) return none;
     const v = AURA_STEP * lvl;
-    return { dmg: v, rate: v, gold: v };
+    return { dmg: v, rate: v, gold: AURA_GOLD * lvl };
   }
   const dmgOf = t => TOWERS[t.type].dmg * LEVEL_DMG[t.level - 1] * (1 + auraOf(t).dmg);
   const center = t => ({ x: t.x + 0.5, y: t.y + 0.5 });
@@ -933,11 +1045,10 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       if (d <= rangeOf(g) && d < best) { best = d; src = g; }
     }
     if (!src) return;
-    // group DPS = average single-shot DPS x number linked x the link bonus
-    const avgDps = group.reduce((a, g) => a + dmgOf(g), 0) / group.length / TOWERS.beacon.cd;
-    const rate = avgDps * group.length * linkMul(group.length);
+    // group DPS = every Laser's own DPS (damage and fire rate, with upgrades and Beacons) x the link bonus
+    const rate = group.reduce((a, g) => a + dmgOf(g) / cdOf(g), 0) * linkMul(group.length);
     shoot(src, target, rate * dt, false, "energy");
-    sfx("beacon", 180);
+    laserHum(group.length);
     src.beam = { t: S.t, x2: target.x, y2: target.y, w: 0.08 + 0.03 * (group.length - 1) };
   }
 
@@ -959,8 +1070,8 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       const creeps = aliveCreeps();
 
       if (t.type === "frost") {
-        t.cd = cdOf(t);
-        sfx("frost", 220);
+        t.cd = Math.max(t.cd, -0.05) + cdOf(t);
+        if (creeps.some(c => Math.hypot(c.x - cc.x, c.y - cc.y) <= r)) sfx("frost", 260, cc.x);
         for (const c of creeps) {
           if (Math.hypot(c.x - cc.x, c.y - cc.y) <= r) {
             (c.frost ||= {})[t.id] = { until: S.t + def.slowDur, f: FROST_SLOW[t.level - 1] };
@@ -971,11 +1082,11 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       }
 
       const inR = creeps.filter(c => canHit(c, KIND[t.type]) && Math.hypot(c.x - cc.x, c.y - cc.y) <= r);
-      if (inR.length === 0) { t.cd = 0.1; continue; }
-      t.cd = cdOf(t);
+      if (inR.length === 0) { t.cd = 0; continue; }
+      t.cd = Math.max(t.cd, -0.05) + cdOf(t); // the leftover carries over, so towers fire as fast at 8x as at 1x
 
       if (t.type === "pulse") {
-        sfx("pulse", 150);
+        sfx("pulse", 130, cc.x);
         // one shot's total damage is split evenly between every creep in range
         const each = dmgOf(t) / inR.length;
         for (const c of inR) shoot(t, c, each, false, "energy");
@@ -986,10 +1097,10 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       const target = inR.reduce((a, b) => (b.fv < a.fv ? b : a));
       const show = fired(t, target, 0.07);
       if (t.type === "mortar") {
-        sfx("mortar", 150);
+        sfx("mortar", 110, cc.x);
         S.shells.push({ t0: S.t, at: S.t + MORTAR_FLIGHT, x1: cc.x, y1: cc.y, x2: target.x, y2: target.y, dmg: dmgOf(t), splash: def.splash, color: def.color, src: t });
       } else {
-        sfx(t.type, 70);
+        sfx(t.type, t.type === "railgun" ? 130 : 65, cc.x);
         shoot(t, target, dmgOf(t), false, KIND[t.type]);
         if (!show) {
           // the last shot is still on screen
@@ -1022,9 +1133,9 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       if (seen.size >= BEACON_MAX_LINK) return "That Laser set is already full";
     }
     S.towerAt.set(i, { id: -1 });
-    const ok = routeExists();
+    const cut = cutOff();
     S.towerAt.delete(i);
-    if (!ok) return "That would block the route";
+    if (cut) return cut === "route" ? "That would block the route" : "That would trap a creep";
     return null;
   }
 
@@ -1038,7 +1149,9 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     S.towers.push(t);
     S.towerAt.set(idx(x, y), t);
     S.dirty = true;
-    sfx("place");
+    // a creep that was about to step onto this tile picks a new way round
+    for (const c of S.creeps) if (c.tgt && Math.floor(c.tgt.x) === x && Math.floor(c.tgt.y) === y) c.tgt = null;
+    sfx("place", 0, x);
     return true;
   }
 
@@ -1056,7 +1169,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     if (S.gold < cost) { flash("Not enough gold to upgrade"); return; }
     S.gold -= cost; t.spent += cost; t.level++;
     S.goldSpent += cost;
-    sfx("upgrade");
+    sfx("upgrade", 0, t.x, t.level);
   }
 
   function sellTower(t) {
@@ -1067,7 +1180,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     S.dirty = true;
     S.selTower = null;
     flash("Sold for " + refund + " gold");
-    sfx("sell");
+    sfx("sell", 0, t.x);
   }
 
   // ---------- waves ----------
@@ -1080,8 +1193,8 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
         S.gold += bonus;
         flash("Wave " + w + " cleared. +" + bonus + " gold");
         sfx("clear");
-        if (w === MAX_WAVE) S.over = "win";
-        else if (w === S.wave && S.nextIn === null) S.nextIn = PREP_TIME;
+        if (Object.keys(S.cleared).length === MAX_WAVE) S.over = "win"; // late waves overlap, so the last one can fall first
+        else if (w === S.wave && S.nextIn === null) { S.nextIn = PREP_TIME; slowFor(w + 1); }
       }
     }
   }
@@ -1113,10 +1226,12 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     if (pops.length < 24) pops.push({ x, y0: y, gold, choke, age: 0 });
   }
   function leakFx(lost) {
+    if (atHome) return;
     hurt = 1;
     if (!calm.matches) shake = Math.min(1, shake + 0.35 + lost * 0.1);
   }
   function banner(small, big) {
+    if (atHome) return;
     const el = document.getElementById("banner");
     el.firstElementChild.textContent = small;
     el.lastElementChild.textContent = big;
@@ -1161,8 +1276,9 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     if (S.nextIn !== null) {
       S.nextIn -= dt;
       if (S.nextIn <= 0) startWave();
-    } else if (S.wave > 0 && S.wave < MAX_WAVE && S.t - S.waveStart[S.wave] > WAVE_TIMEOUT) {
-      S.nextIn = 0;
+    } else if (S.wave > 0 && S.wave < MAX_WAVE && S.t - S.waveStart[S.wave] > WAVE_TIMEOUT - PREP_TIME) {
+      S.nextIn = PREP_TIME; // a long wave doesn't hold up the next one: it still comes 60 s after this one began
+      slowFor(S.wave + 1);
     }
 
     for (const c of S.creeps) if (c.alive) moveCreep(c, dt);
@@ -1173,6 +1289,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       for (const c of aliveCreeps()) if (Math.hypot(c.x - s.x2, c.y - s.y2) <= s.splash) shoot(s.src, c, s.dmg, true, "proj");
       addFx({ k: "ring", x: s.x2, y: s.y2, r0: 0.1, r1: s.splash, color: s.color, life: 0.3, max: 0.3 });
       burst(s.x2, s.y2, s.color, 5, 3);
+      sfx("blast", 100, s.x2);
       return false;
     });
     checkWaves();
@@ -1606,71 +1723,248 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   const els = {
     gold: $("gold"), lives: $("lives"), wave: $("wave"), next: $("next"),
     home: $("home"), confirm: $("confirm"), startBtn: $("startBtn"), homeBtn: $("homeBtn"), leaveBtn: $("leaveBtn"), stayBtn: $("stayBtn"), homeGuides: $("homeGuides"), mapPrev: $("mapPrev"), mapNext: $("mapNext"), maps: $("maps"), howBtn: $("howBtn"), howPanel: $("howPanel"), howClose: $("howClose"),
-    call: $("callBtn"), speed: $("speedBtn"), mute: $("muteBtn"), menuBtn: $("menuBtn"), menu: $("menu"), resetItem: $("resetItem"), backItem: $("backItem"), towers: $("towers"), info: $("info"),
+    call: $("callBtn"), pause: $("pauseBtn"), speeds: $("speeds"), mute: $("muteBtn"), menuBtn: $("menuBtn"), menu: $("menu"), resetItem: $("resetItem"), backItem: $("backItem"), towers: $("towers"), info: $("info"),
     msg: $("msg"), tcard: $("tcard"), overlay: $("overlay"), ovTitle: $("ovTitle"), ovText: $("ovText"), again: $("again"),
   };
-  // ---------- sound: short synthesized blips, no audio files ----------
-  let audioCtx = null, muted = false;
-  try { muted = localStorage.getItem("waveover-muted") === "1"; } catch (_) {}
-  function audio() {
-    if (!audioCtx) {
+  // ---------- sound: everything is synthesized, no audio files ----------
+  // Effects and music each have a bus. Both end in one limiter, so a busy fight at 8x can't distort.
+  // Everything is tuned to A minor, so effects sit with the music.
+  let AC = null, bus = null, voices = [], muted = false, musicOff = false;
+  try { muted = localStorage.getItem("waveover-muted") === "1"; musicOff = localStorage.getItem("waveover-music-off") === "1"; } catch (_) {}
+  function buildAudio(ctx) {
+    AC = ctx; voices = [];
+    const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; };
+    const limit = ctx.createDynamicsCompressor();
+    limit.threshold.value = -24; limit.knee.value = 12; limit.ratio.value = 12; limit.attack.value = 0.003; limit.release.value = 0.18;
+    const master = gain(muted ? 0 : VOLUME, ctx.destination);
+    // phone speakers play little below 300 Hz, so the mix leans toward the mids and highs
+    const shelf = (kind, freq, db, to) => { const q = ctx.createBiquadFilter(); q.type = kind; q.frequency.value = freq; q.gain.value = db; q.connect(to); return q; };
+    limit.connect(shelf("lowshelf", 200, -5, shelf("highshelf", 1400, 5, master)));
+    const fx = gain(1, limit), level = gain(musicOff ? 0 : 1, limit);
+    const tone = ctx.createBiquadFilter(); // darkens the music while paused
+    tone.type = "lowpass"; tone.frequency.value = 1200; tone.connect(level);
+    // a short synthetic room for the echo
+    const n = Math.floor(ctx.sampleRate * 1.4), room = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = room.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); }
+    const verb = ctx.createConvolver();
+    verb.buffer = room; verb.connect(gain(0.35, limit));
+    const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), nd = noise.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    bus = { master, fx, level, tone, music: tone, verb, noise, hum: null, next: 0, step: 0, heat: 0 };
+  }
+  // phones only allow sound after a touch, and pause it after a call, so every touch makes sure it is running
+  function unlock() {
+    if (!AC) {
       const C = window.AudioContext || window.webkitAudioContext;
-      if (!C) return null;
-      audioCtx = new C();
+      if (!C) return;
+      try { buildAudio(new C()); } catch (_) { AC = null; return; }
     }
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    return audioCtx;
+    if (AC.state !== "running") AC.resume().catch(() => {});
   }
-  function tone(freq, dur, type, vol, slideTo, delay) {
-    const a = audio();
-    if (!a) return;
-    const t0 = a.currentTime + (delay || 0);
-    const o = a.createOscillator(), g = a.createGain();
-    o.type = type || "square";
-    o.frequency.setValueAtTime(freq, t0);
-    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
-    g.gain.setValueAtTime(vol || 0.08, t0);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g).connect(a.destination);
-    o.start(t0);
-    o.stop(t0 + dur + 0.02);
+  for (const ev of ["pointerdown", "pointerup", "keydown"]) document.addEventListener(ev, unlock, true);
+  document.addEventListener("visibilitychange", () => { if (AC && document.hidden) AC.suspend().catch(() => {}); else if (AC) AC.resume().catch(() => {}); });
+
+  // one voice. f: pitch in Hz, or "noise". to: pitch (or noise filter) at the end. cut: low-pass. hp: high-pass.
+  // at: delay. in: fade-in. pan: -1 to 1. echo: how much goes to the room
+  function play({ f, to, dur = 0.1, type = "sine", vol = 0.1, at = 0, in: rise = 0.003, cut, cutTo, hp, pan = 0, echo = 0, out = bus.fx }) {
+    // voices are counted by when they end. Music keeps a reserve, so a big fight can't cut it off
+    if (voices.length > 40) voices = voices.filter(e => e > AC.currentTime);
+    if (voices.length > (out === bus.fx ? 48 : 80)) return;
+    const t = AC.currentTime + at, end = t + rise + dur, g = AC.createGain();
+    let src, head;
+    if (f === "noise") { src = AC.createBufferSource(); src.buffer = bus.noise; src.loop = true; }
+    else {
+      src = AC.createOscillator(); src.type = type;
+      src.frequency.setValueAtTime(f, t);
+      if (to) src.frequency.exponentialRampToValueAtTime(to, end);
+    }
+    head = src;
+    for (const [kind, a, b] of [["lowpass", cut, cutTo], ["highpass", hp]]) {
+      if (!a) continue;
+      const q = AC.createBiquadFilter();
+      q.type = kind; q.frequency.setValueAtTime(a, t);
+      if (b) q.frequency.exponentialRampToValueAtTime(b, end);
+      head.connect(q); head = q;
+    }
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + rise);
+    // fade 30 dB over the length, then close quickly. A longer fade makes short sounds vanish
+    g.gain.exponentialRampToValueAtTime(vol * 0.032, end);
+    g.gain.linearRampToValueAtTime(0, end + 0.02);
+    head.connect(g);
+    let tail = g;
+    if (pan && AC.createStereoPanner) { tail = AC.createStereoPanner(); tail.pan.value = pan; g.connect(tail); }
+    tail.connect(out);
+    if (echo) { const e = AC.createGain(); e.gain.value = echo; tail.connect(e); e.connect(bus.verb); }
+    voices.push(end);
+    src.onended = () => { g.disconnect(); if (tail !== g) tail.disconnect(); };
+    src.start(t, f === "noise" ? Math.random() * 0.9 : undefined);
+    src.stop(end + 0.03);
   }
+  const VOLUME = 1;
+  const PENTA = [0, 3, 5, 7, 10]; // A minor pentatonic, in semitones
+  const note = (n, base = 220) => base * Math.pow(2, (12 * Math.floor(n / 5) + PENTA[((n % 5) + 5) % 5]) / 12);
+  const vary = (f, amt = 0.05) => f * (1 + (Math.random() * 2 - 1) * amt);
+  let combo = 0, comboAt = 0;
   const SFX = {
-    place: () => tone(520, 0.08, "square", 0.06, 780),
-    upgrade: () => { tone(440, 0.09, "triangle", 0.1); tone(660, 0.12, "triangle", 0.1, null, 0.08); },
-    sell: () => tone(420, 0.15, "triangle", 0.1, 220),
-    deny: () => tone(180, 0.12, "sawtooth", 0.05),
-    wave: () => { tone(330, 0.15, "sawtooth", 0.05); tone(440, 0.2, "sawtooth", 0.05, null, 0.15); },
-    clear: () => { tone(660, 0.1, "triangle", 0.1); tone(880, 0.1, "triangle", 0.1, null, 0.1); tone(1320, 0.2, "triangle", 0.1, null, 0.2); },
-    leak: () => tone(200, 0.35, "square", 0.08, 60),
-    boom: () => tone(120, 0.3, "sawtooth", 0.12, 40),
-    lose: () => { tone(400, 0.3, "triangle", 0.1, 200); tone(200, 0.5, "triangle", 0.1, 100, 0.3); },
-    dart: () => tone(900, 0.05, "square", 0.025, 500),
-    railgun: () => { tone(1500, 0.18, "sawtooth", 0.04, 200); tone(120, 0.1, "square", 0.04, 60); },
-    mortar: () => tone(180, 0.2, "triangle", 0.06, 70),
-    pulse: () => tone(300, 0.15, "sine", 0.05, 600),
-    frost: () => tone(1200, 0.12, "sine", 0.02, 1800),
-    beacon: () => tone(260, 0.1, "sawtooth", 0.015, 300),
-    win: () => { tone(523, 0.15, "triangle", 0.1); tone(659, 0.15, "triangle", 0.1, null, 0.15); tone(784, 0.3, "triangle", 0.1, null, 0.3); },
+    tap: () => play({ f: 880, to: 660, dur: 0.05, type: "triangle", vol: 0.13 }),
+    // home screen
+    start: () => {
+      [0, 2, 3, 5].forEach((n, i) => play({ f: note(n + 5), dur: 0.35, type: "triangle", vol: 0.15, at: i * 0.07, echo: 0.8 }));
+      [110, 220, 329.6].forEach(f => play({ f, dur: 0.9, type: "sawtooth", vol: 0.07, in: 0.05, cut: 700, cutTo: 2600, at: 0.26, echo: 0.8 }));
+      play({ f: "noise", dur: 0.35, vol: 0.07, in: 0.22, cut: 700, cutTo: 5000 });
+      play({ f: 170, to: 50, dur: 0.3, vol: 0.3, at: 0.28 });
+    },
+    // a card sliding past, then a note for the map it lands on
+    slide: (pan, i = 0) => { play({ f: "noise", dur: 0.11, vol: 0.07, in: 0.03, cut: 900, cutTo: 3600 }); play({ f: note(5 + i), dur: 0.2, type: "triangle", vol: 0.13, at: 0.07, echo: 0.6 }); },
+    // Easy is bright, Hard is low and rough
+    level: (pan, d) => {
+      const n = { easy: [10, 12], normal: [7, 9], hard: [0, 1] }[d];
+      n.forEach((k, i) => play({ f: note(k), dur: 0.2, type: d === "hard" ? "sawtooth" : "triangle", vol: d === "hard" ? 0.1 : 0.13, cut: d === "hard" ? 1500 : undefined, at: i * 0.07, echo: 0.5 }));
+    },
+    tick: (pan, k = 0) => play({ f: 420 + k * 640, dur: 0.035, type: "triangle", vol: 0.11 }),
+    open: () => { [5, 8].forEach((n, i) => play({ f: note(n), dur: 0.14, type: "triangle", vol: 0.11, at: i * 0.05, echo: 0.5 })); play({ f: "noise", dur: 0.12, vol: 0.04, in: 0.03, cut: 600, cutTo: 3000 }); },
+    close: () => { [8, 5].forEach((n, i) => play({ f: note(n), dur: 0.14, type: "triangle", vol: 0.11, at: i * 0.05, echo: 0.5 })); play({ f: "noise", dur: 0.12, vol: 0.04, in: 0.01, cut: 3000, cutTo: 600 }); },
+    ask: () => [7, 6].forEach((n, i) => play({ f: note(n), dur: 0.22, type: "triangle", vol: 0.13, at: i * 0.12, echo: 0.6 })),
+    place: pan => { play({ f: "noise", dur: 0.06, vol: 0.24, cut: 1800, pan }); play({ f: 190, to: 95, dur: 0.12, type: "triangle", vol: 0.3, pan }); play({ f: note(5), dur: 0.12, vol: 0.07, at: 0.04, pan, echo: 0.4 }); },
+    // each level starts higher, and level 4 gets an extra sparkle
+    upgrade: (pan, lvl = 2) => {
+      [0, 2, 4].forEach((n, i) => play({ f: note(n + lvl + 3), dur: 0.18, type: "triangle", vol: 0.13, at: i * 0.06, pan, echo: 0.5 }));
+      if (lvl === 4) [12, 14, 17].forEach((n, i) => play({ f: note(n), dur: 0.35, vol: 0.06, at: 0.2 + i * 0.05, pan, echo: 0.9 }));
+    },
+    sell: pan => { [9, 7].forEach((n, i) => play({ f: note(n, 440), dur: 0.09, type: "square", vol: 0.035, at: i * 0.07, pan, echo: 0.3 })); play({ f: "noise", dur: 0.08, vol: 0.07, hp: 3000, pan }); },
+    deny: () => [0, 0.09].forEach(at => play({ f: 130, to: 110, dur: 0.07, type: "square", vol: 0.12, cut: 1600, at })),
+    // a horn call for a normal wave, and a darker one for a special wave
+    wave: () => [[110, 0], [164.8, 0.02], [220, 0.16]].forEach(([f, at]) => play({ f, dur: 0.55, type: "sawtooth", vol: 0.09, in: 0.06, cut: 800, cutTo: 2200, at, echo: 0.6 })),
+    special: () => {
+      [[110, 0], [164.8, 0], [233.1, 0.28], [220, 0.56], [55, 0]].forEach(([f, at]) => play({ f, dur: 0.8, type: "sawtooth", vol: 0.12, in: 0.05, cut: 700, cutTo: 2400, at, echo: 0.9 }));
+      play({ f: 62, to: 34, dur: 0.7, vol: 0.4 });
+    },
+    titan: () => { play({ f: 48, to: 30, dur: 1.5, type: "sawtooth", vol: 0.2, in: 0.2, cut: 900, cutTo: 300, echo: 0.6 }); play({ f: "noise", dur: 1.4, vol: 0.22, in: 0.25, cut: 1500, cutTo: 200, echo: 0.8 }); play({ f: 233, to: 116, dur: 1.2, type: "sawtooth", vol: 0.09, in: 0.3, cut: 1400, cutTo: 400, echo: 0.8 }); },
+    clear: () => [5, 7, 8, 10].forEach((n, i) => play({ f: note(n), dur: 0.3, type: "triangle", vol: 0.12, at: i * 0.085, echo: 0.7 })),
+    leak: (pan, lost = 1) => {
+      play({ f: 150, to: 42, dur: 0.35, vol: 0.45 });
+      [392, 311].forEach((f, i) => play({ f, dur: 0.16, type: "square", vol: 0.09 + Math.min(4, lost) * 0.012, cut: 2400, at: i * 0.13, echo: 0.5 }));
+    },
+    boom: pan => { play({ f: "noise", dur: 0.45, vol: 0.32, cut: 3200, cutTo: 200, pan, echo: 0.5 }); play({ f: 110, to: 32, dur: 0.4, vol: 0.4, pan }); },
+    dart: pan => { play({ f: vary(1250), to: 520, dur: 0.055, type: "triangle", vol: 0.085, pan }); play({ f: "noise", dur: 0.025, vol: 0.06, hp: 3500, pan }); },
+    mortar: pan => { play({ f: vary(170), to: 58, dur: 0.16, vol: 0.24, pan }); play({ f: "noise", dur: 0.09, vol: 0.2, cut: 2000, pan }); play({ f: 520, to: 210, dur: 0.1, type: "triangle", vol: 0.13, pan }); },
+    blast: pan => { play({ f: "noise", dur: 0.26, vol: 0.24, cut: vary(2600, 0.2), cutTo: 260, pan, echo: 0.25 }); play({ f: 95, to: 40, dur: 0.16, vol: 0.2, pan }); },
+    railgun: pan => { play({ f: 2400, to: 85, dur: 0.24, type: "sawtooth", vol: 0.1, cut: 5000, cutTo: 500, pan, echo: 0.6 }); play({ f: "noise", dur: 0.12, vol: 0.11, hp: 2200, pan, echo: 0.5 }); play({ f: 120, to: 38, dur: 0.22, vol: 0.32, pan }); },
+    pulse: pan => { play({ f: vary(260, 0.03), to: 660, dur: 0.17, vol: 0.13, in: 0.015, pan }); play({ f: 300, to: 880, dur: 0.14, type: "triangle", vol: 0.035, in: 0.02, pan, echo: 0.4 }); },
+    frost: pan => [0, 1, 2].forEach(i => play({ f: note(15 + Math.floor(Math.random() * 6)), dur: 0.16, vol: 0.026, at: i * 0.035, pan, echo: 0.8 })),
+    // kills in quick succession climb the scale
+    kill: pan => {
+      const now = performance.now();
+      combo = now - comboAt < 700 ? Math.min(combo + 1, 11) : 0;
+      comboAt = now;
+      play({ f: note(5 + combo), dur: 0.13, type: "triangle", vol: 0.15, pan, echo: 0.25 });
+      play({ f: "noise", dur: 0.05, vol: 0.09, cut: 2600, pan });
+    },
+    bigkill: pan => { play({ f: "noise", dur: 0.6, vol: 0.28, cut: 2200, cutTo: 80, pan, echo: 0.8 }); play({ f: 130, to: 30, dur: 0.6, vol: 0.45, pan }); [5, 7, 10].forEach((n, i) => play({ f: note(n), dur: 0.4, type: "triangle", vol: 0.1, at: 0.1 + i * 0.07, echo: 0.8 })); },
+    star: (pan, i = 0) => play({ f: note(7 + i * 2), dur: 0.4, type: "triangle", vol: 0.14, echo: 0.9 }),
+    win: () => { [0, 2, 3, 5, 7, 10].forEach((n, i) => play({ f: note(n + 5), dur: 0.5, type: "triangle", vol: 0.14, at: i * 0.12, echo: 0.8 })); [[110, 0], [174.6, 0.36], [130.8, 0.72], [261.6, 0.72], [329.6, 0.72]].forEach(([f, at]) => play({ f, dur: 1.1, type: "sawtooth", vol: 0.07, in: 0.04, cut: 1100, at, echo: 0.6 })); },
+    lose: () => { [440, 392, 349.2, 329.6].forEach((f, i) => play({ f, dur: 0.6, type: "triangle", vol: 0.15, at: i * 0.24, echo: 0.8 })); play({ f: 82.4, to: 41.2, dur: 1.8, type: "sawtooth", vol: 0.1, cut: 900, at: 0.1, echo: 0.5 }); },
   };
-  const lastSfx = {};
-  function sfx(name, gap) {
-    if (muted || !SFX[name]) return;
+  const lastSfx = {}, UI_SFX = new Set(["tap", "start", "slide", "level", "tick", "open", "close", "ask"]);
+  // gap: least real time between two plays, in ms. x: where on the board, for stereo. arg: extra detail for some sounds
+  function sfx(name, gap, x, arg) {
+    // on the home screen only its own sounds play, not the match behind it. They may also be the first touch, while
+    // the phone is still waking the sound up: they are queued and play as soon as it is ready
+    const ui = UI_SFX.has(name);
+    if (muted || !AC || (AC.state === "suspended" && !ui) || (atHome && !ui) || !SFX[name]) return;
     const now = performance.now();
-    if (gap && now - (lastSfx[name] || 0) < gap) return;
+    if (gap && now - (lastSfx[name] ?? -1e9) < gap) return;
     lastSfx[name] = now;
-    try { SFX[name](); } catch (_) {}
+    const pan = x === undefined ? 0 : Math.max(-0.7, Math.min(0.7, ((x * cam.z + cam.x) / viewW() * 2 - 1) * 0.7));
+    try { SFX[name](pan, arg); } catch (_) {}
   }
+  // the Laser is one steady hum that swells while any set is firing, deeper and louder with more links
+  function laserHum(links) {
+    if (muted || atHome || !AC || AC.state === "suspended") return;
+    if (!bus.hum) {
+      const g = AC.createGain(), q = AC.createBiquadFilter(), a = AC.createOscillator(), b = AC.createOscillator();
+      g.gain.value = 0; q.type = "lowpass"; q.frequency.value = 700;
+      a.type = b.type = "sawtooth"; a.frequency.value = 110; b.frequency.value = 110.9;
+      a.connect(q); b.connect(q); q.connect(g).connect(bus.fx); a.start(); b.start();
+      bus.hum = { g, q, at: -1 };
+    }
+    const h = bus.hum, now = AC.currentTime;
+    if (now - h.at < 0.06) return;
+    h.at = now;
+    h.g.gain.cancelScheduledValues(now);
+    h.g.gain.setTargetAtTime(0.012 + 0.005 * links, now, 0.04);
+    h.g.gain.setTargetAtTime(0, now + 0.16, 0.06);
+    h.q.frequency.setTargetAtTime(450 + 170 * links, now, 0.05);
+  }
+
+  // ---- music: four chords looping at a steady tempo whatever the game speed. Parts join in as the fight heats up ----
+  const CHORDS = [[110, [0, 3, 7, 10]], [87.31, [0, 4, 7, 11]], [130.81, [0, 4, 7, 9]], [98, [0, 5, 7, 10]]]; // Am7, Fmaj7, C6, G7sus
+  const BEAT16 = 60 / 96 / 4;
+  function musicMood() {
+    if (atHome) return 1;
+    if (S.over || S.paused || isPaused()) return 0;
+    if (S.nextIn !== null) return 1;
+    return S.lives <= 5 || SPECIAL[S.wave] || S.wave % BOSS_EVERY === 0 ? 3 : 2;
+  }
+  function tickMusic() {
+    if (!AC || AC.state === "suspended" || muted || musicOff) return;
+    const now = AC.currentTime, mood = musicMood();
+    if (bus.next < now) bus.next = now + 0.05; // just started, or the page was away
+    bus.tone.frequency.setTargetAtTime([420, 1700, 2800, 4200][mood], now, 0.4);
+    while (bus.next < now + 0.18) {
+      const at = bus.next - now, i = bus.step % 16, bar = Math.floor(bus.step / 16), [root, ch] = CHORDS[bar % 4];
+      const semi = n => root * Math.pow(2, n / 12), out = bus.music;
+      if (i === 0) ch.forEach((n, k) => play({ f: semi(n + 24) * (1 + (k - 1.5) * 0.002), dur: 2.5, type: "triangle", vol: 0.034, in: 0.5, at, pan: (k - 1.5) * 0.35, echo: 0.4, out }));
+      if (mood >= 1 && (i === 0 || i === 10)) play({ f: semi(12), dur: 0.5, type: "triangle", vol: mood > 1 ? 0.08 : 0.055, at, out });
+      if (mood >= 2) {
+        if (i % 8 === 0) { play({ f: 150, to: 52, dur: 0.12, vol: 0.13, at, out }); play({ f: "noise", dur: 0.018, vol: 0.03, cut: 3000, at, out }); }
+        if (i % 2 === 0 && i % 8 !== 0) play({ f: semi(i === 14 ? 19 : 12), dur: 0.1, type: "sawtooth", vol: 0.04, cut: 1100, at, out });
+        const k = [0, 2, 1, 3, 2, 1, 3, 2][(i / 2 + bar) % 8 | 0];
+        if (i % 2 === 0) play({ f: semi(ch[k] + 24), dur: 0.15, type: "triangle", vol: 0.062, at, pan: i % 4 ? 0.35 : -0.35, echo: 0.5, out });
+      } else if (i % 4 === 2 && (bar + i) % 3) play({ f: semi(ch[(bar + i / 2) % 4 | 0] + 24), dur: 0.5, type: "triangle", vol: 0.045, at, pan: i % 8 === 2 ? -0.4 : 0.4, echo: 0.9, out });
+      if (mood === 3) {
+        if (i % 2) play({ f: "noise", dur: 0.025, vol: 0.022, hp: 6000, at, out: bus.fx });
+        if (i % 8 === 4) play({ f: "noise", dur: 0.1, vol: 0.05, cut: 3200, hp: 700, at, echo: 0.3, out });
+        if (i % 4 === 0) play({ f: semi(0), dur: 0.2, type: "sawtooth", vol: 0.065, cut: 900, at, out });
+      }
+      bus.step++;
+      bus.next += BEAT16;
+    }
+  }
+
   function setMuted(m) {
     muted = m;
     try { localStorage.setItem("waveover-muted", m ? "1" : "0"); } catch (_) {}
-    els.mute.textContent = m ? "Sound off" : "Sound on";
+    if (AC) bus.master.gain.setTargetAtTime(m ? 0 : VOLUME, AC.currentTime, 0.03);
+    showSound();
+  }
+  function setMusicOff(off) {
+    musicOff = off;
+    try { localStorage.setItem("waveover-music-off", off ? "1" : "0"); } catch (_) {}
+    if (AC) bus.level.gain.setTargetAtTime(off ? 0 : 1, AC.currentTime, 0.08);
+    showSound();
+  }
+  function showSound() {
+    els.mute.textContent = muted ? "Sound off" : "Sound on";
+    $("musicItem").textContent = musicOff ? "Music: off" : "Music: on";
+    for (const [id, off, name] of [["homeMute", muted, "Sound"], ["homeMusic", musicOff, "Music"]]) {
+      $(id).setAttribute("aria-pressed", !off);
+      $(id).setAttribute("aria-label", name + (off ? " off" : " on"));
+    }
   }
   els.mute.addEventListener("click", () => setMuted(!muted));
-  setMuted(muted);
+  for (const id of ["musicItem", "homeMusic"]) $(id).addEventListener("click", () => setMusicOff(!musicOff));
+  // a soft tick for menu buttons. Buttons that already make their own sound are left out
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (b && !b.matches("#upBtn, #sellBtn, #callBtn, #startBtn, #contBtn, #leaveBtn, #homeBtn, #backItem, #scoreBtn, #scoreClose, #howBtn, #howClose, #diffs button, .mapcard, .arrow")) sfx("tap");
+  });
+  showSound();
 
   let msgTimer = null;
   function flash(text) {
+    if (atHome) return;
     els.msg.textContent = text;
     clearTimeout(msgTimer);
     msgTimer = setTimeout(() => { if (els.msg.textContent === text) els.msg.textContent = ""; }, 3000);
@@ -1721,12 +2015,14 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     if (S.selTower) {
       const t = S.selTower, def = TOWERS[t.type];
       const links = t.type === "beacon" ? beaconGroup(t).length : 0;
-      key = "t" + t.id + ":" + t.level + ":" + links;
+      key = "t" + t.id + ":" + t.level + ":" + links + (def.aura ? ":" + S.towers.length : "");
       if (force || key !== infoKey) {
         infoKey = key;
         const ucost = upgradeCost(t);
         html = '<div class="big" style="font-size:16px;margin-bottom:6px">' + def.name + ' · level ' + t.level + '</div>' +
-          '<dl><dt>Damage</dt><dd>' + Math.round(dmgOf(t)) + '</dd>' +
+          '<dl>' + (def.aura ? '<dt>Damage and fire rate</dt><dd>+' + Math.round(AURA_STEP * t.level * 100) + '%</dd><dt>Kill gold</dt><dd>+' + Math.round(AURA_GOLD * t.level * 100) + '%</dd>' +
+            '<dt>Towers boosted</dt><dd>' + S.towers.filter(o => !TOWERS[o.type].aura && Math.hypot(o.x - t.x, o.y - t.y) <= rangeOf(t)).length + '</dd>'
+            : '<dt>Damage</dt><dd>' + Math.round(dmgOf(t)) + '</dd>') +
           '<dt>Range</dt><dd>' + rangeOf(t).toFixed(1) + ' tiles</dd>' +
           (links ? '<dt>Linked</dt><dd>' + links + ' of ' + BEACON_MAX_LINK + '</dd><dt>Link bonus</dt><dd>' + linkMul(links).toFixed(2).replace(/\.?0+$/, "") + 'x damage</dd>' : '') +
           '<dt>Invested</dt><dd>' + t.spent + ' gold</dd></dl>' +
@@ -1793,8 +2089,16 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       const dts = [...document.querySelectorAll("#menu .guide dt")];
       for (const k in CREEPS) { const dt = dts.find(d => d.textContent.trim() === CREEPS[k].name); creepIcons[k] = dt ? dt.querySelector("svg").outerHTML : CREEPS[k].name; }
     }
+    // name the next special wave within two waves, and say which towers its creeps ignore
     let soon = "";
-    for (let i = w + 1; i <= Math.min(MAX_WAVE, w + 2); i++) if (SPECIAL[i] && !soon) soon = '<span class="soon">Wave ' + i + ": " + SPECIAL[i].name + "</span>";
+    for (let i = w; i <= Math.min(MAX_WAVE, w + 2) && !soon; i++) {
+      if (!SPECIAL[i]) continue;
+      const mix = SPECIAL[i].mix, notes = [];
+      if (mix.ghost) notes.push("Ghosts ignore Darts and Mortars.");
+      if (mix.reflect) notes.push("Reflects ignore Lasers and Pulse.");
+      const name = i > w ? "Wave " + i + ": " + SPECIAL[i].name + (notes.length ? "." : "") : "";
+      if (name || notes.length) soon = '<span class="soon">' + name + (notes.length ? " <em>" + notes.join(" ") + "</em>" : "") + "</span>";
+    }
     el.innerHTML = "<span>Next" + (SPECIAL[w] ? ": <b>" + SPECIAL[w].name + "</b>" : "") + "</span>" +
       buildWave(w).map(([type, n]) => "<span>" + creepIcons[type] + n + "</span>").join("") + soon;
   }
@@ -1810,11 +2114,18 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     } else if (S.nextIn !== null) {
       els.next.textContent = "Wave " + (S.wave + 1) + " in " + Math.ceil(S.nextIn) + "s";
     } else {
-      els.next.textContent = "Wave " + S.wave + " · " + (S.pending[S.wave] + S.alive[S.wave]) + " creeps left";
+      els.next.textContent = "Wave " + S.wave + " · " + (S.spawns.length + S.creeps.length) + " creeps left";
     }
-    els.call.disabled = !!S.over || S.nextIn === null || S.wave >= MAX_WAVE || isPaused();
-    els.speed.textContent = S.speedMul + "× speed";
-    els.speed.classList.toggle("on", S.speedMul > 1);
+    if (S.paused && !S.over) els.next.textContent = "Paused. You can still build · " + els.next.textContent;
+    if ((els.pause.getAttribute("aria-pressed") === "true") !== S.paused) {
+      els.pause.setAttribute("aria-pressed", S.paused);
+      els.pause.setAttribute("aria-label", S.paused ? "Resume" : "Pause");
+    }
+    els.call.disabled = !!S.over || S.paused || S.nextIn === null || S.wave >= MAX_WAVE || isPaused();
+    for (const b of els.speeds.children) {
+      const on = Number(b.dataset.v) === S.speedMul;
+      if (b.classList.contains("on") !== on) { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }
+    }
     renderInfo(false);
     if (S.over && els.overlay.hidden) {
       els.ovTitle.textContent = S.over === "win" ? "You held the maze" : "The exit was overrun";
@@ -1996,25 +2307,35 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   }
 
   function callWave() {
-    if (S.over || isPaused() || S.nextIn === null || S.wave >= MAX_WAVE) return;
+    if (S.over || S.paused || isPaused() || S.nextIn === null || S.wave >= MAX_WAVE) return;
     startWave();
   }
   els.call.addEventListener("click", callWave);
-  els.speed.addEventListener("click", cycleSpeed);
+  els.pause.addEventListener("click", () => { S.paused = !S.paused; if (S.paused) saveRun(); });
+  // leaving the page (a call, another app, locking the phone) saves the run and pauses it
+  const stepAway = () => { if (!atHome && !S.over) { S.paused = true; saveRun(); } };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stepAway(); });
+  window.addEventListener("pagehide", stepAway);
+  for (const v of SPEEDS) {
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.v = v; b.textContent = v + "×";
+    b.addEventListener("click", () => { S.speedMul = v; });
+    els.speeds.appendChild(b);
+  }
   els.again.addEventListener("click", () => { if (MAPS[mapIdx].random) { rollRandom(); loadMap(mapIdx); } reset(); });
 
   // in-game menu: opens on tap, closes on any tap outside it
   els.menuBtn.addEventListener("click", e => { e.stopPropagation(); els.menu.hidden = !els.menu.hidden; });
   document.addEventListener("click", e => { if (!els.menu.contains(e.target)) els.menu.hidden = true; });
-  els.resetItem.addEventListener("click", () => { els.menu.hidden = true; reset(); });
+  els.resetItem.addEventListener("click", () => { els.menu.hidden = true; clearSave(); reset(); });
   els.backItem.addEventListener("click", () => {
     els.menu.hidden = true;
-    if (S.t > 0 && !S.over) els.confirm.hidden = false; else showHome();
+    showHome();
   });
-  els.leaveBtn.addEventListener("click", showHome);
+  els.leaveBtn.addEventListener("click", () => startMatch());
   els.stayBtn.addEventListener("click", () => { els.confirm.hidden = true; });
   els.homeBtn.addEventListener("click", showHome);
-  els.startBtn.addEventListener("click", startMatch);
+  els.startBtn.addEventListener("click", askStart);
 
   // tower guide icons: render each tower with the same drawing code the board uses
   function drawGuideIcons() {
@@ -2045,25 +2366,62 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   const MOTION_OK = () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const EASE_OUT = "cubic-bezier(.2,.7,.2,1)";
   let homeOut = null; // the menu's fade-out while a match is starting
-  let boardOut = null; // the board's fade-out while going back to the menu
   function showHome() {
+    if (!atHome) { saveRun(); sfx("close"); } // the run waits here for Continue
     atHome = true;
+    document.body.classList.add("athome");
     els.menu.hidden = true;
     els.confirm.hidden = true;
     els.overlay.hidden = true;
     if (homeOut) { homeOut.cancel(); homeOut = null; }
-    if (boardOut) { boardOut.cancel(); boardOut = null; }
     els.home.hidden = false;
     els.home.style.pointerEvents = "";
-    if (MOTION_OK()) {
-      // the board fades away first, then the menu fades in over it
-      boardOut = document.querySelector(".board").animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(0.94)", opacity: 0 }], { duration: 240, easing: "ease-in", fill: "forwards" });
-      els.home.animate([{ transform: "scale(1.03)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 380, delay: 180, easing: EASE_OUT, fill: "backwards" });
-    }
+    refreshHome();
+    startDemo();
+    if (MOTION_OK()) els.home.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: EASE_OUT });
   }
-  function startMatch() {
+  // Continue shows only when a run is saved, and then it is the main button
+  function refreshHome() {
+    const d = readSave();
+    const cont = $("contBtn");
+    cont.hidden = !d;
+    cont.classList.toggle("main", !!d);
+    els.startBtn.classList.toggle("main", !d);
+    $("startLabel").textContent = d ? "New game" : "Start game";
+    if (d) $("contInfo").textContent = saveLabel(d);
+    for (const b of els.maps.children) {
+      const best = bestOn(MAPS[b.dataset.i].name, diff), el = b.querySelector(".best");
+      el.textContent = "";
+      if (best) {
+        const st = document.createElement("i");
+        st.textContent = "★".repeat(best.stars);
+        el.append(st, " " + best.pct + "%");
+      }
+    }
+    for (const b of $("diffs").children) { b.classList.toggle("on", b.dataset.d === diff); b.setAttribute("aria-pressed", b.dataset.d === diff); }
+  }
+  const saveLabel = d => (d.wave ? "Wave " + d.wave : "Before wave 1") + " · " + MAPS[d.map].name + " · " + DIFFS[d.diff].name;
+  // starting over a saved run asks first
+  function askStart() {
+    const d = readSave();
+    if (!d) { startMatch(); return; }
+    $("confirmText").textContent = "It replaces your saved one: " + saveLabel(d) + ".";
+    els.confirm.hidden = false;
+    sfx("ask");
+  }
+  function startMatch(saved) {
+    sfx("start");
     atHome = false;
-    reset();
+    document.body.classList.remove("athome");
+    els.confirm.hidden = true;
+    if (saved) {
+      restoreRun(saved);
+      openBoard();
+      flash("Paused. Press play when you're ready.");
+    } else {
+      clearSave();
+      reset();
+    }
     if (!MOTION_OK()) { els.home.hidden = true; return; }
     els.home.style.pointerEvents = "none";
     const out = els.home.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(1.12)", opacity: 0 }], { duration: 320, easing: "ease-in", fill: "forwards" });
@@ -2075,17 +2433,124 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       els.home.hidden = true;
       els.home.style.pointerEvents = "";
     };
-    if (boardOut) { boardOut.cancel(); boardOut = null; }
     document.querySelector(".board").animate([{ transform: "scale(0.9)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 420, easing: EASE_OUT });
   }
+
+  // ---- the match that plays itself behind the menu, on the selected map ----
+  function startDemo() {
+    S = newState();
+    S.demo = true; S.diff = "normal"; S.lives = 1e9; S.wave = 3; S.nextIn = 0;
+    bits = []; pops = []; shake = hurt = 0;
+    computeField();
+    const route = routeOn(S.field), onRoute = new Set(route.map(t => idx(t.x, t.y)));
+    const kinds = ["dart", "frost", "beacon", "mortar", "railgun", "dart", "pulse", "beacon", "mortar", "dart", "frost", "railgun"];
+    kinds.forEach((type, n) => {
+      // spread along the route, each on the nearest free tile beside it
+      const at = route[Math.floor((n + 0.6) / kinds.length * route.length)];
+      let spot = null, best = 9;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = idx(x, y), d = Math.hypot(x - at.x, y - at.y);
+        if (terrain[i] === "floor" && !onRoute.has(i) && !S.towerAt.has(i) && d < best) { best = d; spot = { x, y }; }
+      }
+      if (!spot) return;
+      const t = { id: ++nid, type, ...spot, level: 1 + n % 3, spent: 0, cd: 0 };
+      S.towers.push(t);
+      S.towerAt.set(idx(t.x, t.y), t);
+    });
+    computeField();
+    for (let i = 0; i < 160; i++) step(0.05); // open on a match already under way
+    S.fx = []; bits = []; pops = [];
+  }
+  function runDemo(dt) {
+    if (MOTION_OK()) {
+      step(dt);
+      if (S.nextIn > 1) S.nextIn = 1;
+      if (S.wave >= 8 && S.nextIn !== null) startDemo();
+    }
+    // fill the screen, drifting slowly over whatever doesn't fit
+    cam.z = coverZoom();
+    const drift = f => MOTION_OK() ? 0.5 + 0.5 * Math.sin(clock * f) : 0.5;
+    cam.x = (viewW() - W * cam.z) * drift(0.09);
+    cam.y = (viewH() - H * cam.z) * drift(0.07);
+    vel = { x: 0, y: 0 };
+  }
+
+  // ---- logo: the name as maze walls, with creeps winding through the gaps between the letters ----
+  const GLYPHS = {
+    W: ["#...#", "#...#", "#.#.#", "##.##", "#...#"], A: [".###.", "#...#", "#####", "#...#", "#...#"], V: ["#...#", "#...#", "#...#", ".#.#.", "..#.."],
+    E: ["####", "#...", "###.", "#...", "####"], O: ["####", "#..#", "#..#", "#..#", "####"], R: ["###.", "#..#", "###.", "#.#.", "#..#"],
+  };
+  const LOGO_W = 45, LOGO_H = 9;
+  const logo = (() => {
+    const cells = [], lane = [{ x: 0, y: 7.5 }];
+    let x = 1, low = true;
+    for (const ch of "WAVEOVER") {
+      const g = GLYPHS[ch];
+      g.forEach((row, y) => [...row].forEach((c, i) => { if (c === "#") cells.push({ x: x + i, y: y + 2 }); }));
+      x += g[0].length + 1;
+      if (x < LOGO_W - 1) { lane.push({ x: x - 0.5, y: low ? 7.5 : 1.5 }, { x: x - 0.5, y: low ? 1.5 : 7.5 }); low = !low; }
+    }
+    lane.push({ x: LOGO_W, y: low ? 7.5 : 1.5 });
+    let len = 0;
+    const segs = lane.slice(1).map((b, i) => { const a = lane[i], l = Math.hypot(b.x - a.x, b.y - a.y), g = { a, b, l, from: len }; len += l; return g; });
+    return { cells, lane, segs, len };
+  })();
+  function drawLogo() {
+    const cv = $("logo"), w = cv.clientWidth;
+    if (!w) return;
+    const u = w / LOGO_W, pw = Math.round(w * dpr), ph = Math.round(LOGO_H * u * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+    const g = cv.getContext("2d");
+    g.setTransform(dpr * u, 0, 0, dpr * u, 0, 0);
+    g.clearRect(0, 0, LOGO_W, LOGO_H);
+    g.strokeStyle = "rgba(143,180,255,.2)"; g.lineWidth = 0.12; g.lineJoin = "round";
+    g.beginPath(); logo.lane.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.stroke();
+    // a glow under the letters, then each wall block with a lighter face, like the walls on the board
+    g.shadowColor = "rgba(255,181,71,.55)"; g.shadowBlur = 1.1 * u * dpr;
+    g.fillStyle = "#c98a2e";
+    g.beginPath(); for (const c of logo.cells) g.rect(c.x, c.y, 1.02, 1.02); g.fill();
+    g.shadowBlur = 0;
+    g.fillStyle = "#ffb547";
+    for (const c of logo.cells) g.fillRect(c.x + 0.09, c.y + 0.09, 0.82, 0.82);
+    const colors = ["#e2e8f0", "#fde047", "#e2e8f0", "#fb923c", "#a3e635", "#e2e8f0", "#fb7185"], t = MOTION_OK() ? clock * 3.2 : 40;
+    for (let k = 0; k < 42; k++) {
+      if (k % 14 > 6) continue; // packs of seven with a gap between them
+      const d = (((t - k * 1.7) % logo.len) + logo.len) % logo.len;
+      const seg = logo.segs.find(q => d <= q.from + q.l) || logo.segs[0], f = (d - seg.from) / seg.l;
+      g.fillStyle = colors[k % 14];
+      g.beginPath(); g.arc(seg.a.x + (seg.b.x - seg.a.x) * f, seg.a.y + (seg.b.y - seg.a.y) * f, k % 14 === 6 ? 0.42 : 0.29, 0, Math.PI * 2); g.fill();
+    }
+  }
+
   function drawMapPreview(cv, rows) {
     const g = cv.getContext("2d");
     const cw = cv.width / W, ch = cv.height / H;
+    const at = (x, y) => (rows[y] || "").padEnd(W, "#")[x];
+    let start = 0, end = 0;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const c = (rows[y] || "").padEnd(W, "#")[x];
-      g.fillStyle = c === "#" ? "#3b4a6b" : c === "S" ? "#34d399" : c === "E" ? "#f87171" : "#141c2e";
+      const c = at(x, y);
+      if (c === "S") start = y * W + x;
+      if (c === "E") end = y * W + x;
+      g.fillStyle = c === "#" ? "#4d5f84" : c === "S" ? "#34d399" : c === "E" ? "#f87171" : "#141c2e";
       g.fillRect(x * cw, y * ch, cw + 0.5, ch + 0.5);
     }
+    // the shortest way through, before anything is built
+    const from = new Int16Array(W * H).fill(-1), q = [end];
+    from[end] = end;
+    for (let h = 0; h < q.length; h++) for (const [dx, dy] of DIRS) {
+      const x = q[h] % W + dx, y = Math.floor(q[h] / W) + dy, n = y * W + x;
+      if (x < 0 || y < 0 || x >= W || y >= H || from[n] >= 0 || at(x, y) === "#") continue;
+      from[n] = q[h]; q.push(n);
+    }
+    if (from[start] < 0) return;
+    g.strokeStyle = "rgba(255,181,71,.85)"; g.lineWidth = cw * 0.22; g.lineJoin = g.lineCap = "round";
+    g.beginPath();
+    for (let n = start, k = 0; ; n = from[n], k++) {
+      const px = (n % W + 0.5) * cw, py = (Math.floor(n / W) + 0.5) * ch;
+      if (k) g.lineTo(px, py); else g.moveTo(px, py);
+      if (n === end) break;
+    }
+    g.stroke();
   }
   function buildHome() {
     // copy the in-game guides into the How to play panel, then draw the tower icons for them
@@ -2100,23 +2565,27 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       b.className = "mapcard";
       b.dataset.i = i;
       const cv = document.createElement("canvas");
-      cv.width = 240; cv.height = 160;
+      cv.width = 432; cv.height = 288;
       if (m.random && !m.rows) rollRandom();
       drawMapPreview(cv, m.rows);
       m.cv = cv;
       const label = document.createElement("span");
       label.textContent = m.name;
-      b.append(cv, label);
+      const best = document.createElement("span");
+      best.className = "best";
+      b.append(cv, label, best);
       // tapping the map that is already selected starts the game on it
-      b.addEventListener("click", () => (i === mapIdx ? startMatch() : selectMap(i)));
+      b.addEventListener("click", () => (i === mapIdx ? askStart() : selectMap(i)));
       els.maps.appendChild(b);
     });
     selectMap(0);
   }
   function selectMap(i) {
     if (MAPS[i].random && !MAPS[i].rows) rollRandom();
+    if (i !== mapIdx) sfx("slide", 60, undefined, i);
     loadMap(i);
-    document.getElementById("wallRow").hidden = !MAPS[i].random;
+    document.getElementById("wallRow").classList.toggle("off", !MAPS[i].random);
+    if (atHome) startDemo();
     // selected map sits in the middle; the previous map peeks out on the left and the next on the right.
     // Only these three show, and the list wraps around.
     const n = MAPS.length;
@@ -2126,7 +2595,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     for (const b of els.maps.children) {
       const r = role[Number(b.dataset.i)];
       b.classList.toggle("on", r === "center");
-      b.style.left = r === "left" ? "2%" : r === "right" ? "48%" : "25%";
+      b.style.left = r === "left" ? "18%" : r === "right" ? "82%" : "50%";
       b.style.zIndex = r === "center" ? "10" : r ? "5" : "0";
       b.style.opacity = r ? "1" : "0";
       b.style.pointerEvents = r ? "auto" : "none";
@@ -2139,18 +2608,38 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   }
   els.mapPrev.addEventListener("click", () => stepMap(-1));
   els.mapNext.addEventListener("click", () => stepMap(1));
+  for (const d in DIFFS) {
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.d = d; b.textContent = DIFFS[d].name;
+    b.addEventListener("click", () => {
+      diff = d;
+      try { localStorage.setItem("waveover-difficulty", d); } catch (_) {}
+      sfx("level", 0, undefined, d);
+      refreshHome();
+    });
+    $("diffs").appendChild(b);
+  }
+  $("contBtn").addEventListener("click", () => {
+    const d = readSave();
+    if (!d) { refreshHome(); return; }
+    diff = d.diff; // Play again after this run keeps its difficulty
+    startMatch(d);
+  });
+  $("homeMute").addEventListener("click", () => setMuted(!muted));
   const wallSlider = document.getElementById("wallSlider");
   wallSlider.addEventListener("input", () => {
     wallCount = Number(wallSlider.value);
+    sfx("tick", 35, undefined, (wallCount - 20) / 30);
     document.getElementById("wallVal").textContent = wallCount;
     rollRandom();
-    if (mapIdx === RANDOM_IDX) loadMap(RANDOM_IDX);
+    if (mapIdx === RANDOM_IDX) { loadMap(RANDOM_IDX); startDemo(); }
   });
-  document.getElementById("scoreBtn").addEventListener("click", () => { renderHigh(); document.getElementById("scorePanel").hidden = false; });
-  document.getElementById("scoreClose").addEventListener("click", () => { document.getElementById("scorePanel").hidden = true; });
+  document.getElementById("scoreBtn").addEventListener("click", () => { sfx("open"); renderHigh(); document.getElementById("scorePanel").hidden = false; });
+  document.getElementById("scoreClose").addEventListener("click", () => { sfx("close"); document.getElementById("scorePanel").hidden = true; });
   // How to play: the panel rises in, its list items follow one by one, and it drops away when closed
   let howAnim = null;
   function openHow() {
+    sfx("open");
     if (howAnim) { howAnim.cancel(); howAnim = null; }
     els.howPanel.hidden = false;
     if (!MOTION_OK()) return;
@@ -2160,6 +2649,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     });
   }
   function closeHow() {
+    sfx("close");
     if (howAnim) { howAnim.cancel(); howAnim = null; }
     if (!MOTION_OK() || els.howPanel.hidden) { els.howPanel.hidden = true; return; }
     const out = els.howPanel.animate([{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(14px)" }], { duration: 200, easing: "ease-in", fill: "forwards" });
@@ -2178,7 +2668,8 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     const sc = scoreOf(S.kills, S.goldSpent, cleared, S.lives, S.wave);
     if (!S.scored) {
       S.scored = true;
-      recordScore({ pct: sc.pct, stars: sc.stars, kills: S.kills, gold: S.goldSpent, map: mapLabel(), won: S.over === "win", date: Date.now() });
+      clearSave();
+      recordScore({ pct: sc.pct, stars: sc.stars, kills: S.kills, gold: S.goldSpent, map: mapLabel(), diff: S.diff, won: S.over === "win", date: Date.now() });
     }
     const kf = document.getElementById("sKill"), gf = document.getElementById("sGold");
     const stars = [...document.querySelectorAll("#sStars span")];
@@ -2197,35 +2688,47 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     if (motion) requestAnimationFrame(() => requestAnimationFrame(fill)); else fill();
     stars.forEach((s, i) => {
       if (i >= sc.stars) return;
-      if (motion) setTimeout(() => s.classList.add("on"), 1100 + i * 160); else s.classList.add("on");
+      if (motion) setTimeout(() => { s.classList.add("on"); if (!els.overlay.hidden) sfx("star", 0, undefined, i); }, 1100 + i * 160); else s.classList.add("on");
     });
   }
 
   // ---------- loop ----------
-  function reset() {
-    S = newState();
+  function openBoard() {
     bits = []; pops = []; shake = hurt = 0;
     els.overlay.hidden = true;
-    infoKey = "";
+    infoKey = ""; previewKey = "none";
     focusEntrance();
     computeField();
+    renderInfo(true);
+  }
+  function reset() {
+    S = newState();
+    openBoard();
     flash("Wave 1 in " + FIRST_PREP + " seconds. Build your defenses.");
     renderInfo(true);
   }
 
+  let saveIn = 3; // real seconds until the next autosave
   let last = performance.now();
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (!S.over && !isPaused()) {
+    if (atHome) runDemo(dt);
+    else if (S.paused) { if (S.dirty) computeField(); }
+    else if (!S.over && !isPaused()) {
       let rem = dt * S.speedMul;
       while (rem > 0 && !S.over) { const h = Math.min(0.05, rem); step(h); rem -= h; }
     }
-    coast(dt);
+    if (!atHome) coast(dt);
     tickFx(dt);
+    tickMusic();
     draw();
-    hud();
-    positionTcard();
+    if (atHome) drawLogo();
+    else {
+      hud();
+      positionTcard();
+      if ((saveIn -= dt) <= 0) { saveIn = 3; saveRun(); }
+    }
     requestAnimationFrame(frame);
   }
 
