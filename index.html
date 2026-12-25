@@ -249,7 +249,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
           <dt><svg viewBox="0 0 16 16"><polygon points="8,1 15,8 8,15 1,8" fill="#e2e8f0" opacity=".7"/></svg>Ghost</dt><dd>Takes only half the Frost slow. Projectile towers can't hit it.</dd>
           <dt><svg viewBox="0 0 16 16"><polygon points="14,8 11.5,12.3 4.5,12.3 2,8 4.5,3.7 11.5,3.7" fill="#f1f5f9"/></svg>Reflect</dt><dd>Immune to energy. Only projectile towers can hurt it.</dd>
           <dt><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#dc2626"/><circle cx="13" cy="3" r="1.5" fill="#fde047"/></svg>Bomber</dt><dd>On death, stuns nearby towers for 2.5 seconds.</dd>
-          <dt><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="2" fill="#a3e635"/><circle cx="12" cy="4" r="2" fill="#a3e635"/><circle cx="8" cy="8" r="2" fill="#a3e635"/><circle cx="4" cy="12" r="2" fill="#a3e635"/><circle cx="12" cy="12" r="2" fill="#a3e635"/></svg>Swarm</dt><dd>Six bodies moving together. Only the body being hit shows a health bar. When it dies, the next one takes over. Single shots and Pulse hit one body at a time. Mortar splash hits them all.</dd>
+          <dt><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="2" fill="#a3e635"/><circle cx="12" cy="4" r="2" fill="#a3e635"/><circle cx="8" cy="8" r="2" fill="#a3e635"/><circle cx="4" cy="12" r="2" fill="#a3e635"/><circle cx="12" cy="12" r="2" fill="#a3e635"/></svg>Swarm</dt><dd>Six bodies moving together. Only the body being hit shows a health bar. When it dies, the next one takes over. Every tower hits one body at a time, even Mortar splash.</dd>
           <dt><svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" fill="#a855f7"/></svg>Brute</dt><dd>Boss every fifth wave. Huge HP and a big bounty.</dd>
           <dt><svg viewBox="0 0 16 16"><polygon points="5,1 11,1 15,5 15,11 11,15 5,15 1,11 1,5" fill="#fb7185"/><circle cx="8" cy="8" r="2.5" fill="#4c0519"/></svg>Titan</dt><dd>Boss of wave 13. Speeds up the more you hurt it, and shrugs off part of the Frost slow. Costs 5 lives if it gets out.</dd>
         </dl>
@@ -896,9 +896,9 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   // kill gold bonus by the killing tower's level: +5% at level 2, +10% at level 3, +25% at level 4; plus the Beacon gold bonus
   const UPGRADE_GOLD = [0, 0.05, 0.10, 0.25];
   const killMul = () => (shooter ? (1 + UPGRADE_GOLD[shooter.level - 1]) * (1 + auraOf(shooter).gold) : 1);
-  function shoot(t, c, amt, aoe, kind) {
+  function shoot(t, c, amt, kind) {
     shooter = t;
-    try { damageCreep(c, amt, aoe, kind); } finally { shooter = null; }
+    try { damageCreep(c, amt, kind); } finally { shooter = null; }
   }
   function payOut(c) {
     const tx = Math.floor(c.x), ty = Math.floor(c.y);
@@ -934,9 +934,10 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     flash("Bomber exploded. Nearby towers stunned");
   }
 
-  // aoe = true when the shot hits every body in a swarm (splash), false for single-target shots
+  // a swarm takes damage on its front body only, whatever hits it, splash included. When that body dies the next one
+  // takes over, and damage beyond the front body's HP is lost
   // kind = "proj" or "energy", matched against the creep's resist multipliers (default 1)
-  function damageCreep(c, amt, aoe, kind) {
+  function damageCreep(c, amt, kind) {
     if (!c.alive) return;
     const r = c.def.resist && c.def.resist[kind];
     amt *= r === undefined ? 1 : r;
@@ -948,12 +949,9 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
       if (c.hp <= 0) killCreep(c);
       return;
     }
-    for (let i = 0; i < c.bodies.length; i++) {
-      if (c.bodies[i] <= 0) continue;
-      c.bodies[i] -= amt;
-      if (c.bodies[i] <= 0) { c.bodies[i] = 0; payOut(c); }
-      if (!aoe) break;
-    }
+    const front = c.bodies.findIndex(h => h > 0);
+    c.bodies[front] -= amt;
+    if (c.bodies[front] <= 0) { c.bodies[front] = 0; payOut(c); }
     c.hp = c.bodies.reduce((a, b) => a + Math.max(0, b), 0);
     if (c.hp <= 0) { c.alive = false; S.alive[c.wave]--; }
   }
@@ -1055,7 +1053,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     if (!src) return;
     // group DPS = every Laser's own DPS (damage and fire rate, with upgrades and Beacons) x the link bonus
     const rate = group.reduce((a, g) => a + dmgOf(g) / cdOf(g), 0) * linkMul(group.length);
-    shoot(src, target, rate * dt, false, "energy");
+    shoot(src, target, rate * dt, "energy");
     laserHum(group.length);
     src.beam = { t: S.t, x2: target.x, y2: target.y, w: 0.08 + 0.03 * (group.length - 1) };
   }
@@ -1097,7 +1095,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
         sfx("pulse", 130, cc.x);
         // one shot's total damage is split evenly between every creep in range
         const each = dmgOf(t) / inR.length;
-        for (const c of inR) shoot(t, c, each, false, "energy");
+        for (const c of inR) shoot(t, c, each, "energy");
         if (fired(t, null, 0.25)) addFx({ k: "ring", x: cc.x, y: cc.y, r0: 0.1, r1: r, color: def.color, life: 0.3, max: 0.3 });
         continue;
       }
@@ -1109,7 +1107,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
         S.shells.push({ t0: S.t, at: S.t + MORTAR_FLIGHT, x1: cc.x, y1: cc.y, x2: target.x, y2: target.y, dmg: dmgOf(t), splash: def.splash, color: def.color, src: t });
       } else {
         sfx(t.type, t.type === "railgun" ? 130 : 65, cc.x);
-        shoot(t, target, dmgOf(t), false, KIND[t.type]);
+        shoot(t, target, dmgOf(t), KIND[t.type]);
         if (!show) {
           // the last shot is still on screen
         } else if (t.type === "railgun") {
@@ -1294,7 +1292,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     // mortar shells land after their flight time and splash at the spot they were aimed at
     S.shells = S.shells.filter(s => {
       if (S.t < s.at) return true;
-      for (const c of aliveCreeps()) if (Math.hypot(c.x - s.x2, c.y - s.y2) <= s.splash) shoot(s.src, c, s.dmg, true, "proj");
+      for (const c of aliveCreeps()) if (Math.hypot(c.x - s.x2, c.y - s.y2) <= s.splash) shoot(s.src, c, s.dmg, "proj");
       addFx({ k: "ring", x: s.x2, y: s.y2, r0: 0.1, r1: s.splash, color: s.color, life: 0.3, max: 0.3 });
       burst(s.x2, s.y2, s.color, 5, 3);
       sfx("blast", 100, s.x2);
