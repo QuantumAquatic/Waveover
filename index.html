@@ -366,7 +366,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   const TILE = 32, W = 18, H = 12, MAX_WAVE = 25;
   let ENT, EXT; // set by loadMap
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  const BASE_SPEED = 1.6, BASE_HP = 18.5, HP_GROWTH = 1.25, START_GOLD = 40, START_LIVES = 20, SELL_REFUND = 0.5;
+  const BASE_SPEED = 1.6, BASE_HP = 18.5, HP_GROWTH = 1.24, START_GOLD = 40, START_LIVES = 20, SELL_REFUND = 0.5;
   const HEAT_STEP = 0.3, HEAT_NEIGH = 0.15, HEAT_MAX = 4, HEAT_DECAY = 0.97;
   const BOSS_EVERY = 5, WAVE_TIMEOUT = 60, PREP_TIME = 12, FIRST_PREP = 20;
   const SPEEDS = [1, 2, 4, 8];
@@ -514,14 +514,19 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   // Efficiency compares gold spent per kill with a par for that wave. Par is PAR_SHARE of the gold a run is paid by then
   // (starting gold, bounties and clear bonuses), so it rises with the waves. The bar meets in the middle at par.
   const PAR_SHARE = 0.6;
-  const waveBonus = w => Math.round(w * 2.5 + 10);
+  // creeps get tougher every wave, so each one pays more too: +BOUNTY_GROWTH of its base bounty per wave
+  const BOUNTY_GROWTH = 0.05;
+  const bountyMul = w => 1 + BOUNTY_GROWTH * (w - 1);
+  const waveGold = (list, w) => list.reduce((a, [type, n]) => a + n * (CREEPS[type].swarm || 1) * CREEPS[type].bounty, 0) * bountyMul(w);
+  // the bonus for clearing a wave. A special wave with fewer or cheaper creeps makes up the difference here
+  const waveBonus = w => Math.round(w * 2.5 + 10 + (SPECIAL[w] ? Math.max(0, waveGold(normalWave(w), w) - waveGold(buildWave(w), w)) : 0));
   function parGoldPerKill(w) {
     let gold = START_GOLD, kills = 0;
     for (let i = 1; i <= Math.max(1, w); i++) {
       gold += waveBonus(i);
       for (const [type, n] of buildWave(i)) {
         const bodies = n * (CREEPS[type].swarm || 1);
-        kills += bodies; gold += bodies * CREEPS[type].bounty;
+        kills += bodies; gold += bodies * CREEPS[type].bounty * bountyMul(i);
       }
     }
     return PAR_SHARE * gold / kills;
@@ -628,7 +633,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   function newState() {
     nid = 0;
     return {
-      t: 0, diff, gold: DIFFS[diff].gold, lives: START_LIVES, wave: 0, over: null, speedMul: 1, paused: false, kills: 0, goldSpent: 0, scored: false,
+      t: 0, diff, gold: DIFFS[diff].gold, lives: START_LIVES, wave: 0, over: null, speedMul: 1, paused: false, kills: 0, goldSpent: 0, goldFrac: 0, scored: false,
       towers: [], towerAt: new Map(), creeps: [], spawns: [],
       nextIn: FIRST_PREP, waveStart: {}, pending: {}, alive: {}, cleared: {},
       heat: new Float64Array(W * H), field: new Float64Array(W * H), dirty: true, decayAcc: 0,
@@ -642,7 +647,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   function saveRun() {
     if (S.demo || S.over || (S.wave === 0 && !S.towers.length)) return;
     const pick = (o, keys) => Object.fromEntries(keys.map(k => [k, o[k]]));
-    const data = pick(S, ["t", "diff", "gold", "lives", "wave", "kills", "goldSpent", "nextIn", "waveStart", "pending", "alive", "cleared", "spawns", "slowed", "decayAcc"]);
+    const data = pick(S, ["t", "diff", "gold", "lives", "wave", "kills", "goldSpent", "goldFrac", "nextIn", "waveStart", "pending", "alive", "cleared", "spawns", "slowed", "decayAcc"]);
     data.map = mapIdx; data.walls = wallCount; data.nid = nid;
     if (MAPS[mapIdx].random) data.rows = MAPS[mapIdx].rows;
     data.heat = [...S.heat].map(h => Math.round(h * 1000) / 1000);
@@ -662,7 +667,8 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     if (d.rows) { MAPS[d.map].rows = d.rows; wallCount = d.walls; }
     loadMap(d.map);
     S = newState();
-    for (const k of ["t", "diff", "gold", "lives", "wave", "kills", "goldSpent", "nextIn", "waveStart", "pending", "alive", "cleared", "spawns", "slowed", "decayAcc"]) S[k] = d[k];
+    for (const k of ["t", "diff", "gold", "lives", "wave", "kills", "goldSpent", "goldFrac", "nextIn", "waveStart", "pending", "alive", "cleared", "spawns", "slowed", "decayAcc"]) S[k] = d[k];
+    S.goldFrac = d.goldFrac || 0; // runs saved before this existed
     S.heat = Float64Array.from(d.heat);
     S.towers = d.towers;
     for (const t of S.towers) S.towerAt.set(idx(t.x, t.y), t);
@@ -897,13 +903,15 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   function payOut(c) {
     const tx = Math.floor(c.x), ty = Math.floor(c.y);
     const heatHere = S.heat[idx(tx, ty)] || 0;
-    const base = c.def.bounty;
-    const gold = Math.round(base * (1 + heatHere / HEAT_MAX) * killMul());
+    // whole gold is paid now and the fraction carries to the next kill, so small bonuses on 1-gold creeps still count
+    const exact = c.def.bounty * bountyMul(c.wave) * (1 + heatHere / HEAT_MAX) * killMul() + S.goldFrac;
+    const gold = Math.floor(exact + 1e-9);
+    S.goldFrac = Math.max(0, exact - gold);
     S.gold += gold;
     S.kills++;
     addHeat(tx, ty);
     if (c.def.rage || c.type === "brute") sfx("bigkill", 120, c.x); else sfx("kill", 45, c.x);
-    popGold(c.x, c.y, gold, gold > base);
+    if (gold) popGold(c.x, c.y, gold, heatHere >= HEAT_MAX / 2);
     burst(c.x, c.y, c.def.color, c.def.rage ? 60 : c.type === "brute" ? 26 : c.bodies ? 4 : 8, c.def.r > 0.3 ? 4 : 2.2);
     if (c.def.rage && !calm.matches) shake = 1;
   }
