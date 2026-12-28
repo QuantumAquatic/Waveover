@@ -511,9 +511,11 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   // ---------- score and high scores ----------
   // score out of 100 = waves cleared (60) + lives left (20) + gold efficiency (20, scaled by waves cleared).
   // A loss has no lives left, so it tops out at 77: 4 stars and up need a win.
-  // Efficiency compares gold spent per kill with a par for that wave. Par is PAR_SHARE of the gold a run is paid by then
+  // Efficiency compares gold spent per kill with a par for that wave. Par is PAR_SHARE of the basic gold a run is paid by then
   // (starting gold, bounties and clear bonuses), so it rises with the waves. The bar meets in the middle at par.
-  const PAR_SHARE = 0.6;
+  // It is above 1 because choke kills, interest and gold bonuses pay well over the basics, and a good run spends them:
+  // winning runs spend about 0.8 to 1.7 times the basic gold.
+  const PAR_SHARE = 1.4, OLD_PAR_SHARE = 0.6;
   // creeps get tougher every wave, so each one pays more too: +BOUNTY_GROWTH of its base bounty per wave
   const BOUNTY_GROWTH = 0.05;
   const bountyMul = w => 1 + BOUNTY_GROWTH * (w - 1);
@@ -540,10 +542,17 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     return { pct, stars: STAR_CUTS.filter(c => pct >= c).length, killShare: par + gold <= 0 ? 0 : par / (par + gold), eff: Math.round(eff * 100), parts };
   }
   // the percentage needed for each star
-  const STAR_CUTS = [20, 40, 60, 80, 92]; // 5 stars: a win with no leaks on about the basic gold income
+  const STAR_CUTS = [20, 40, 60, 80, 92]; // 5 stars: a win with few or no leaks and sensible spending
   const HI_KEY = "waveover-highscores-2"; // scores from the first scoring system aren't comparable, so they live under the old key
   function loadHigh() {
-    try { const a = JSON.parse(localStorage.getItem(HI_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (_) { return []; }
+    try { const a = JSON.parse(localStorage.getItem(HI_KEY) || "[]"); return Array.isArray(a) ? a.map(rescore) : []; } catch (_) { return []; }
+  }
+  // wins saved under the old, stricter gold par get the points the new par gives them. par: the PAR_SHARE a score was made with
+  function rescore(r) {
+    if (r.par || !r.won || !(r.gold > 0)) return r;
+    const eff = share => Math.min(1, share * r.kills * parGoldPerKill(MAX_WAVE) / PAR_SHARE / r.gold);
+    const pct = Math.min(100, r.pct + Math.round(20 * (eff(PAR_SHARE) - eff(OLD_PAR_SHARE))));
+    return { ...r, pct, stars: STAR_CUTS.filter(c => pct >= c).length, par: PAR_SHARE };
   }
   const diffOf = r => r.diff || "normal"; // scores from before difficulty modes count as Normal
   const mapKey = r => r.map.split(",")[0]; // "Random, 35 walls" counts as Random
@@ -1121,7 +1130,10 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     }
   }
 
+  // while paused you can look around and check towers, but nothing on the board can change
+  const PAUSED_MSG = "Paused. Press play to build";
   function placeError(type, x, y) {
+    if (S.paused) return PAUSED_MSG;
     if (!inb(x, y)) return "Off the map";
     const i = idx(x, y);
     if (terrain[i] === "wall") return "Walls can't be built on";
@@ -1171,6 +1183,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
 
   function upgradeTower(t) {
     if (t.level >= 4) return;
+    if (S.paused) { flash(PAUSED_MSG); return; }
     const cost = upgradeCost(t);
     if (S.gold < cost) { flash("Not enough gold to upgrade"); return; }
     S.gold -= cost; t.spent += cost; t.level++;
@@ -1179,6 +1192,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   }
 
   function sellTower(t) {
+    if (S.paused) { flash(PAUSED_MSG); return; }
     const refund = Math.floor(t.spent * SELL_REFUND);
     S.gold += refund;
     S.towers = S.towers.filter(o => o !== t);
@@ -2042,11 +2056,11 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       if (up) {
         const ucost = upgradeCost(t);
         up.textContent = t.level >= 4 ? "Max level" : "Upgrade · " + ucost;
-        up.disabled = t.level >= 4 || S.gold < ucost || isPaused();
+        up.disabled = t.level >= 4 || S.gold < ucost || S.paused || isPaused();
       }
       if (sell) {
         sell.textContent = "Sell · " + Math.floor(t.spent * SELL_REFUND);
-        sell.disabled = isPaused();
+        sell.disabled = S.paused || isPaused();
       }
     } else if (statsKey) {
       key = "s" + statsKey;
@@ -2122,7 +2136,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     } else {
       els.next.textContent = "Wave " + S.wave + " · " + (S.spawns.length + S.creeps.length) + " creeps left";
     }
-    if (S.paused && !S.over) els.next.textContent = "Paused. You can still build · " + els.next.textContent;
+    if (S.paused && !S.over) els.next.textContent = "Paused · " + els.next.textContent;
     if ((els.pause.getAttribute("aria-pressed") === "true") !== S.paused) {
       els.pause.setAttribute("aria-pressed", S.paused);
       els.pause.setAttribute("aria-label", S.paused ? "Resume" : "Pause");
@@ -2144,6 +2158,12 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       els.again.focus();
     }
   }
+
+  // the click that ends a touch goes to whatever is under the finger by then. A tap on a tower opens its card, so that
+  // click could land on Upgrade or Sell. The card only takes clicks whose press began on it (detail is 0 for the keyboard)
+  let pressOnCard = false;
+  document.addEventListener("pointerdown", e => { pressOnCard = els.tcard.contains(e.target); }, true);
+  els.tcard.addEventListener("click", e => { if (e.detail && !pressOnCard) e.stopPropagation(); }, true);
 
   // ---------- input ----------
   // Board: a tap builds or selects. A tap and hold previews range; with a tower picked it shows a ghost you can
@@ -2172,7 +2192,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   function handleTap(x, y) {
     if (S.over || isPaused() || !inb(x, y)) return;
     const t = S.towerAt.get(idx(x, y));
-    if (t) { S.selTower = S.selTower === t ? null : t; S.selType = null; renderInfo(true); return; }
+    if (t) { S.selTower = S.selTower === t ? null : t; S.selType = null; renderInfo(true); positionTcard(); return; }
     if (S.selType) {
       if (placeTower(S.selType, x, y)) S.lastType = S.selType;
       renderInfo(false);
@@ -2675,7 +2695,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     if (!S.scored) {
       S.scored = true;
       clearSave();
-      recordScore({ pct: sc.pct, stars: sc.stars, kills: S.kills, gold: S.goldSpent, map: mapLabel(), diff: S.diff, won: S.over === "win", date: Date.now() });
+      recordScore({ pct: sc.pct, stars: sc.stars, kills: S.kills, gold: S.goldSpent, map: mapLabel(), diff: S.diff, won: S.over === "win", date: Date.now(), par: PAR_SHARE });
     }
     const kf = document.getElementById("sKill"), gf = document.getElementById("sGold");
     const stars = [...document.querySelectorAll("#sStars span")];
