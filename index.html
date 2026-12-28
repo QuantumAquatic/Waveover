@@ -18,6 +18,8 @@
   color-scheme:dark;
   --bg:#0b1020; --panel:#141b2d; --panel-2:#1b2439; --line:#26314a;
   --fg:#e7ecf5; --muted:#8b97b0; --accent:#ffb547; --good:#4ade80; --bad:#f87171;
+  /* the parts of the screen covered by a notch, rounded corners or the home bar */
+  --st:env(safe-area-inset-top,0px); --sr:env(safe-area-inset-right,0px); --sb:env(safe-area-inset-bottom,0px); --sl:env(safe-area-inset-left,0px);
 }
 body{
   margin:0; background:var(--bg); color:var(--fg);
@@ -75,7 +77,7 @@ button.on{border-color:var(--accent);background:#2b2540}
 html,body{height:100%;overflow:hidden}
 html,body{touch-action:manipulation}
 body{padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-header.top{position:fixed;top:0;left:0;right:0;z-index:20;padding:10px 12px;pointer-events:none;flex-wrap:nowrap;justify-content:flex-end}
+header.top{position:fixed;top:0;left:0;right:0;z-index:20;padding:calc(10px + var(--st)) calc(12px + var(--sr)) 10px calc(12px + var(--sl));pointer-events:none;flex-wrap:nowrap;justify-content:flex-end}
 header.top > *{pointer-events:none}
 header.top #menuBtn{pointer-events:auto}
 header.top #menu{pointer-events:auto}
@@ -84,14 +86,14 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 .layout{display:contents}
 .board{position:fixed;inset:0;z-index:1;pointer-events:none}
 #board{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;cursor:crosshair;pointer-events:auto;touch-action:none}
-.msg{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);margin:0;min-height:0;white-space:nowrap;text-shadow:0 1px 3px #000;font-size:13px;pointer-events:none;z-index:6}
+.msg{position:fixed;left:50%;bottom:calc(96px + var(--sb));transform:translateX(-50%);margin:0;min-height:0;white-space:nowrap;text-shadow:0 1px 3px #000;font-size:13px;pointer-events:none;z-index:6}
 
 /* mobile layout: full-width board, tower tray along the bottom, card above the selected tower */
-.dock{position:fixed;top:44px;right:0;bottom:0;width:72px;z-index:5;pointer-events:none;display:flex;flex-direction:column;padding:2px 0 6px 6px;border:0}
-.dock::before{content:"";position:fixed;z-index:-1;top:0;right:0;bottom:0;width:72px;background:rgba(11,16,32,.86);border-left:1px solid var(--line);pointer-events:none}
+.dock{position:fixed;top:calc(44px + var(--st));right:var(--sr);bottom:0;width:72px;z-index:5;pointer-events:none;display:flex;flex-direction:column;padding:2px 0 max(6px,var(--sb)) 6px;border:0}
+.dock::before{content:"";position:fixed;z-index:-1;top:0;right:0;bottom:0;width:calc(72px + var(--sr));background:rgba(11,16,32,.86);border-left:1px solid var(--line);pointer-events:none}
 .dockleft > *{pointer-events:auto}
 #next{pointer-events:none}
-.dockleft{position:fixed;left:12px;bottom:12px;z-index:5;pointer-events:none;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px;max-width:calc(100vw - 88px);padding:0;background:none;border:0}
+.dockleft{position:fixed;left:calc(12px + var(--sl));bottom:max(12px,var(--sb));z-index:5;pointer-events:none;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px;max-width:calc(100vw - 88px - var(--sl) - var(--sr));padding:0;background:none;border:0}
 .dockleft .waveinfo{order:-1;width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:3px;pointer-events:none}
 .dockleft button{padding:4px 8px;font-size:12px;background:rgba(11,16,32,.8);text-shadow:0 1px 3px #000}
 .dockleft button:disabled{opacity:1;color:#5f6b84}
@@ -136,7 +138,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 /* short phone screens: icon and price only, so all seven towers fit without scrolling */
 @media (max-height:350px){.tray button{min-height:32px}.tray button span:not(.c){display:none}.tray button svg{height:min(24px,7vh)}}
 @media (max-height:400px){.box{padding:12px 22px;max-height:calc(100vh - 16px);box-sizing:border-box;overflow:auto}.overlay{padding:8px}.box p{margin-bottom:8px}.scorebox{margin-bottom:8px}.sstars{font-size:22px;margin-top:0;line-height:1.2}.sside{margin:3px 0 0}.spct{line-height:1.2;margin:0}.swave{margin-top:2px;gap:0 16px}}
-@media (orientation:portrait){.msg{bottom:140px}}
+@media (orientation:portrait){.msg{bottom:calc(140px + var(--sb))}}
 .mi{background:none;border:0;border-radius:0;padding:4px 12px;font:600 clamp(16px,4.5vh,22px)/1.2 'Space Grotesk',system-ui,sans-serif;color:var(--fg);cursor:pointer;letter-spacing:.1em;text-transform:uppercase}
 .mi:hover,.mi:focus-visible{color:var(--accent);outline:none}
 .howpanel{position:absolute;inset:0;z-index:20;background:rgba(8,14,28,.94);overflow:auto;padding:24px 16px;box-sizing:border-box;text-align:left}
@@ -304,7 +306,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 
 <div id="confirm" class="overlay" hidden>
   <div class="box">
-    <h2>Start a new run?</h2>
+    <h2 id="confirmTitle"></h2>
     <p id="confirmText"></p>
     <div class="row">
       <button id="leaveBtn" type="button">New run</button>
@@ -366,7 +368,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   const TILE = 32, W = 18, H = 12, MAX_WAVE = 25;
   let ENT, EXT; // set by loadMap
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  const BASE_SPEED = 1.6, BASE_HP = 18.5, HP_GROWTH = 1.24, START_GOLD = 40, START_LIVES = 20, SELL_REFUND = 0.5;
+  const BASE_SPEED = 1.6, BASE_HP = 18.5, HP_GROWTH = 1.24, START_GOLD = 45, START_LIVES = 20, SELL_REFUND = 0.5;
   const HEAT_STEP = 0.3, HEAT_NEIGH = 0.15, HEAT_MAX = 4, HEAT_DECAY = 0.97;
   const BOSS_EVERY = 5, WAVE_TIMEOUT = 60, PREP_TIME = 12, FIRST_PREP = 20;
   const SPEEDS = [1, 2, 4, 8];
@@ -377,18 +379,12 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   const FROST_SLOW = [0.6, 0.5, 0.4, 0.3];
   // difficulty changes creep HP (start and growth per wave) and starting gold. Normal is the original balance
   const DIFFS = {
-    easy: { name: "Easy", hp: 0.85, growth: 1.2, gold: 60 },
+    easy: { name: "Easy", hp: 0.85, growth: 1.2, gold: 65 },
     normal: { name: "Normal", hp: 1, growth: HP_GROWTH, gold: START_GOLD },
     hard: { name: "Hard", hp: 1.1, growth: 1.27, gold: START_GOLD },
   };
   let diff = "normal";
   try { const d = localStorage.getItem("waveover-difficulty"); if (DIFFS[d]) diff = d; } catch (_) {}
-  // before a special wave the game drops to 1x, once per wave, so there is time to react. Speeding up again is up to the player
-  function slowFor(w) {
-    if (!SPECIAL[w] || S.slowed === w) return;
-    S.slowed = w;
-    if (S.speedMul > 1) { S.speedMul = 1; flash("Slowed to 1×. Wave " + w + " is special"); }
-  }
   // the game is frozen whenever the in-game menu is open
   function isPaused() { return atHome || !document.getElementById("menu").hidden || !document.getElementById("confirm").hidden; }
 
@@ -596,9 +592,9 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   const TOWERS = {
     dart:   { name: "Dart",   cost: 15, range: 3.5, cd: 0.5, dmg: 4,  color: "#7dd3fc", desc: "Fast single target. Cheap and weak." },
     mortar: { name: "Mortar", cost: 30, upgBase: 40, range: 4,   cd: 1.8, dmg: 14, color: "#fb923c", desc: "Splash damage around the target.", splash: 1.5 },
-    railgun: { name: "Railgun", cost: 100, range: 7, cd: 3, dmg: 175, color: "#c4b5fd", desc: "Huge damage. Fires at the creep closest to the exit. Hits Ghosts. A last resort." },
+    railgun: { name: "Railgun", cost: 100, range: 7, cd: 3, dmg: 155, color: "#c4b5fd", desc: "Huge damage. Fires at the creep closest to the exit. Hits Ghosts. A last resort." },
     frost:  { name: "Frost",  cost: 40, range: 3,   cd: 0.5, dmg: 0,  color: "#67e8f9", desc: "No damage. Slows creeps in range to 60%, down to 30% at level 4. Stacks up to 3 times, but never slows a creep below 15% speed.", slowDur: 0.6 },
-    beacon: { name: "Laser", cost: 50, range: 3.5, cd: 0.6, dmg: 3,  color: "#facc15", desc: "Touching Lasers link and drain one target together. Each extra Laser gives the whole set +25% damage. A full set of 6 gets another 1.5x and a gold border." },
+    beacon: { name: "Laser", cost: 50, range: 3.5, cd: 0.6, dmg: 5,  color: "#facc15", desc: "Touching Lasers link and drain one target together. Each extra Laser gives the whole set +25% damage. A full set of 6 gets another 1.5x and a gold border." },
     pulse:  { name: "Pulse",  cost: 70, range: 2.5, cd: 1.2, dmg: 40, color: "#f472b6", desc: "Splits its damage evenly between every creep in range. One lone creep takes it all." },
     aura:   { name: "Beacon", cost: 250, range: 7, cd: 1, dmg: 0, color: "#f0abfc", aura: true, desc: "No shots. Per Beacon level, towers in range get +10% damage, +10% fire rate and +5% kill gold. Level 4 gives +40%, +40% and +20%. Only the strongest Beacon in range counts." },
   };
@@ -656,7 +652,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   function saveRun() {
     if (S.demo || S.over || (S.wave === 0 && !S.towers.length)) return;
     const pick = (o, keys) => Object.fromEntries(keys.map(k => [k, o[k]]));
-    const data = pick(S, ["t", "diff", "gold", "lives", "wave", "kills", "goldSpent", "goldFrac", "nextIn", "waveStart", "pending", "alive", "cleared", "spawns", "slowed", "decayAcc"]);
+    const data = pick(S, ["t", "diff", "gold", "lives", "wave", "kills", "goldSpent", "goldFrac", "nextIn", "waveStart", "pending", "alive", "cleared", "spawns", "speedMul", "decayAcc"]);
     data.map = mapIdx; data.walls = wallCount; data.nid = nid;
     if (MAPS[mapIdx].random) data.rows = MAPS[mapIdx].rows;
     data.heat = [...S.heat].map(h => Math.round(h * 1000) / 1000);
@@ -676,8 +672,9 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     if (d.rows) { MAPS[d.map].rows = d.rows; wallCount = d.walls; }
     loadMap(d.map);
     S = newState();
-    for (const k of ["t", "diff", "gold", "lives", "wave", "kills", "goldSpent", "goldFrac", "nextIn", "waveStart", "pending", "alive", "cleared", "spawns", "slowed", "decayAcc"]) S[k] = d[k];
+    for (const k of ["t", "diff", "gold", "lives", "wave", "kills", "goldSpent", "goldFrac", "nextIn", "waveStart", "pending", "alive", "cleared", "spawns", "decayAcc"]) S[k] = d[k];
     S.goldFrac = d.goldFrac || 0; // runs saved before this existed
+    if (SPEEDS.includes(d.speedMul)) S.speedMul = d.speedMul; // Continue keeps the speed you were playing at
     S.heat = Float64Array.from(d.heat);
     S.towers = d.towers;
     for (const t of S.towers) S.towerAt.set(idx(t.x, t.y), t);
@@ -841,7 +838,6 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     }
     S.spawns.sort((a, b) => a.t - b.t);
     flash("Wave " + w + " incoming");
-    slowFor(w); // late waves can start with no countdown
     if (SPECIAL[w]) banner("Wave " + w, SPECIAL[w].name);
     else if (w % BOSS_EVERY === 0) banner("Wave " + w, w === MAX_WAVE ? "Last stand" : "Brutes");
   }
@@ -1173,8 +1169,9 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     return true;
   }
 
-  // level 2 costs 1.5x, level 3 costs 2.5x, level 4 costs 6x the tower's base cost
-  const UPGRADE_MULT = [1.5, 2.5, 6];
+  // level 2 costs 1x, level 3 costs 1.75x, level 4 costs 4x the tower's base cost. A level 4 tower costs 7.75x in all and
+  // does about 7.9x the damage per second, so upgrading keeps up with building more
+  const UPGRADE_MULT = [1, 1.75, 4];
   function upgradeCost(t) {
     if (t.level >= 4) return 0;
     const d = TOWERS[t.type];
@@ -1205,6 +1202,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
 
   // ---------- waves ----------
   function checkWaves() {
+    if (S.lives <= 0) return; // the last creep of a wave took the last life: that wave was not held
     for (let w = 1; w <= S.wave; w++) {
       if (S.cleared[w]) continue;
       if (S.pending[w] === 0 && S.alive[w] === 0) {
@@ -1214,7 +1212,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
         flash("Wave " + w + " cleared. +" + bonus + " gold");
         sfx("clear");
         if (Object.keys(S.cleared).length === MAX_WAVE) S.over = "win"; // late waves overlap, so the last one can fall first
-        else if (w === S.wave && S.nextIn === null) { S.nextIn = PREP_TIME; slowFor(w + 1); }
+        else if (w === S.wave && S.nextIn === null) S.nextIn = PREP_TIME;
       }
     }
   }
@@ -1298,7 +1296,6 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       if (S.nextIn <= 0) startWave();
     } else if (S.wave > 0 && S.wave < MAX_WAVE && S.t - S.waveStart[S.wave] > WAVE_TIMEOUT - PREP_TIME) {
       S.nextIn = PREP_TIME; // a long wave doesn't hold up the next one: it still comes 60 s after this one began
-      slowFor(S.wave + 1);
     }
 
     for (const c of S.creeps) if (c.alive) moveCreep(c, dt);
@@ -1324,6 +1321,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   let dpr = 1;
 
   function sizeCanvas() {
+    readSafe();
     dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = innerWidth * dpr;
     canvas.height = innerHeight * dpr;
@@ -1334,20 +1332,32 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   // The map is drawn above the tower tray. cam.z is screen pixels per tile; (cam.x, cam.y) is the screen
   // position of the map's top-left corner. vel is the coasting speed after a flick, in pixels per second.
   const SIDE_W = 72;
-  const trayLeft = () => innerWidth - SIDE_W; // a drop past this x is over the tower column
+  // how much of each side a notch or home bar covers, in px. Read from the same CSS values the layout uses
+  const safe = { t: 0, r: 0, b: 0, l: 0 };
+  function readSafe() {
+    const p = document.createElement("div");
+    p.style.cssText = "position:fixed;visibility:hidden;padding:var(--st) var(--sr) var(--sb) var(--sl)";
+    document.body.appendChild(p);
+    const c = getComputedStyle(p);
+    safe.t = parseFloat(c.paddingTop) || 0; safe.r = parseFloat(c.paddingRight) || 0; safe.b = parseFloat(c.paddingBottom) || 0; safe.l = parseFloat(c.paddingLeft) || 0;
+    p.remove();
+  }
+  const trayLeft = () => innerWidth - SIDE_W - safe.r; // a drop past this x is over the tower column
   let cam = { z: 24, x: 0, y: 0 }, vel = { x: 0, y: 0 };
   const viewW = () => innerWidth;
   const viewH = () => innerHeight;
   // the smallest zoom fits the whole board between the small side margins, so it scales with any phone or window
-  const fitZoom = () => (viewW() - 2 * PAD) / W;
+  const fitZoom = () => (viewW() - 2 * PAD - safe.l - safe.r) / W;
   // the cover zoom fills the screen with no blank space; it is the start zoom and the base for the zoom-in limit
   const coverZoom = () => Math.max(viewW() / W, viewH() / H);
   const PAD = 72; // side margin in screen px, so the map can be pulled past the left and right edges
   const PAD_Y = 16; // top and bottom margin in screen px
   function clampCam() {
     const vw = viewW(), vh = viewH(), mw = W * cam.z, mh = H * cam.z;
-    cam.x = mw <= vw - 2 * PAD + 1 ? (vw - mw) / 2 : Math.min(PAD, Math.max(vw - PAD - mw, cam.x));
-    cam.y = mh <= vh - 2 * PAD_Y ? (vh - mh) / 2 : Math.min(PAD_Y, Math.max(vh - PAD_Y - mh, cam.y));
+    const left = PAD + safe.l, right = vw - PAD - safe.r;
+    cam.x = mw <= right - left + 1 ? (left + right - mw) / 2 : Math.min(left, Math.max(right - mw, cam.x));
+    const top = PAD_Y + safe.t, foot = vh - PAD_Y - safe.b;
+    cam.y = mh <= foot - top ? (top + foot - mh) / 2 : Math.min(top, Math.max(foot - mh, cam.y));
   }
   // zoom so the screen point (sx, sy) stays over the same tile
   function setZoom(sx, sy, z) {
@@ -1387,7 +1397,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       if (statsKey) {
         // sits just left of the tower column, so the towers stay tappable
         const w = el.offsetWidth;
-        el.style.transform = "translate(" + Math.round(trayLeft() - w - 8) + "px,44px)";
+        el.style.transform = "translate(" + Math.round(trayLeft() - w - 8) + "px," + (44 + safe.t) + "px)";
       }
       return;
     }
@@ -1396,9 +1406,9 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     const t = S.selTower;
     const cx = cam.x + (t.x + 0.5) * cam.z, top = cam.y + t.y * cam.z;
     const w = el.offsetWidth, h = el.offsetHeight;
-    const x = Math.max(8, Math.min(viewW() - w - 8, cx - w / 2));
+    const x = Math.max(8 + safe.l, Math.min(viewW() - w - 8 - safe.r, cx - w / 2));
     let y = top - h - 10;
-    if (y < 48) y = top + cam.z + 10;
+    if (y < 48 + safe.t) y = top + cam.z + 10;
     y = Math.max(8, Math.min(y, viewH() - h - 8));
     el.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
   }
@@ -2353,12 +2363,17 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   // in-game menu: opens on tap, closes on any tap outside it
   els.menuBtn.addEventListener("click", e => { e.stopPropagation(); els.menu.hidden = !els.menu.hidden; });
   document.addEventListener("click", e => { if (!els.menu.contains(e.target)) els.menu.hidden = true; });
-  els.resetItem.addEventListener("click", () => { els.menu.hidden = true; clearSave(); reset(); });
+  els.resetItem.addEventListener("click", () => {
+    els.menu.hidden = true;
+    const again = () => { clearSave(); reset(); };
+    if (S.wave === 0 && !S.towers.length) again(); // nothing to lose yet
+    else ask("Reset this run?", "You'll start over from wave 1 and lose everything you've built.", "Reset run", "Keep playing", again);
+  });
   els.backItem.addEventListener("click", () => {
     els.menu.hidden = true;
     showHome();
   });
-  els.leaveBtn.addEventListener("click", () => startMatch());
+  els.leaveBtn.addEventListener("click", () => { els.confirm.hidden = true; if (onYes) onYes(); });
   els.stayBtn.addEventListener("click", () => { els.confirm.hidden = true; });
   els.homeBtn.addEventListener("click", showHome);
   els.startBtn.addEventListener("click", askStart);
@@ -2431,8 +2446,16 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   function askStart() {
     const d = readSave();
     if (!d) { startMatch(); return; }
-    $("confirmText").textContent = "It replaces your saved one: " + saveLabel(d) + ".";
+    ask("Start a new run?", "It replaces your saved one: " + saveLabel(d) + ".", "New run", "Keep my run", () => startMatch());
+  }
+  // the one yes-or-no box. The game is frozen while it is open
+  let onYes = null;
+  function ask(title, text, yes, no, then) {
+    $("confirmTitle").textContent = title; $("confirmText").textContent = text;
+    els.leaveBtn.textContent = yes; els.stayBtn.textContent = no;
+    onYes = then;
     els.confirm.hidden = false;
+    els.stayBtn.focus();
     sfx("ask");
   }
   function startMatch(saved) {
@@ -2764,7 +2787,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   reset();
   showHome();
   requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
-  window.addEventListener("resize", sizeCanvas);
+  for (const ev of ["resize", "orientationchange"]) window.addEventListener(ev, sizeCanvas);
 })();
 </script>
 </body>
