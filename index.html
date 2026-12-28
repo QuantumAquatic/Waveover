@@ -11,7 +11,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Waveover</title>
-<meta name="claude:search" content="A single-player tower defense game set in a maze. Build towers, shape the path, and stop waves of creeps before they reach the exit. Six towers and six creep types, 25 waves, with a boss every fifth wave. Similar to classic maze-building tower defense games.">
+<meta name="claude:search" content="A single-player tower defense game set in a maze. Build towers, shape the path, and stop waves of creeps before they reach the exit. Seven towers and ten creep types, 25 waves, with special waves and bosses, five maps including a random one, three difficulty levels and a short tutorial. Similar to classic maze-building tower defense games.">
 <style>
 @font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:'Space Grotesk';src:url(fonts/space-grotesk.woff2) format("woff2");font-weight:300 700;font-display:swap}
@@ -229,12 +229,10 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 .tut .msg{bottom:auto;top:calc(50px + var(--st))}
 /* landscape only: a phone or tablet held upright gets this instead of the game */
 .turn{display:none}
-@media (orientation:portrait) and (pointer:coarse){
-  .turn{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:var(--bg);text-align:center}
-  .turn svg{width:72px;height:72px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  .turn b{font:700 22px 'Space Grotesk',system-ui,sans-serif}
-  .turn span{color:var(--muted);max-width:260px}
-}
+.upright .turn{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:var(--bg);text-align:center}
+.turn svg{width:72px;height:72px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.turn b{font:700 22px 'Space Grotesk',system-ui,sans-serif}
+.turn span{color:var(--muted);max-width:260px}
 </style>
 </head>
 <body>
@@ -1388,6 +1386,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
 
   function sizeCanvas() {
     readSafe();
+    checkUpright();
     dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = innerWidth * dpr;
     canvas.height = innerHeight * dpr;
@@ -2462,9 +2461,16 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   const stepAway = () => { if (!atHome && !S.over) { S.paused = true; saveRun(); } };
   document.addEventListener("visibilitychange", () => { if (document.hidden) stepAway(); });
   window.addEventListener("pagehide", stepAway);
-  // turning the phone upright covers the game, so it pauses too
-  const upright = window.matchMedia("(orientation: portrait) and (pointer: coarse)");
-  upright.addEventListener("change", () => { if (upright.matches) stepAway(); });
+  // turning the phone upright covers the game, so it pauses too. A tall narrow window on a device held sideways, such as
+  // a split screen on a tablet, still plays
+  function checkUpright() {
+    const o = window.screen && screen.orientation && screen.orientation.type;
+    const up = window.matchMedia("(orientation: portrait) and (pointer: coarse)").matches && (!o || o.startsWith("portrait"));
+    if (up === document.documentElement.classList.contains("upright")) return;
+    document.documentElement.classList.toggle("upright", up);
+    if (up) stepAway();
+  }
+  if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", checkUpright);
   for (const v of SPEEDS) {
     const b = document.createElement("button");
     b.type = "button"; b.dataset.v = v; b.textContent = v + "×";
