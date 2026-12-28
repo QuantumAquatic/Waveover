@@ -184,17 +184,24 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 .mapsel{display:flex;align-items:center;gap:4px}
 .arrow{flex:none;width:40px;height:56px;padding:0;display:grid;place-items:center;background:none;border-color:transparent}
 .arrow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.maps{position:relative;flex:1;display:grid;overflow:hidden;padding:6px 0}
-.mapcard{grid-area:1/1;position:relative;width:min(56%,calc((100vh - 168px)*1.4));min-width:150px;justify-self:start;display:grid;grid-template-columns:1fr auto;gap:5px 4px;padding:7px;border-radius:11px;background:var(--panel-2);font-size:14px;text-align:left;left:50%;transform:translateX(-50%) scale(.84);transition:left .28s cubic-bezier(.2,.7,.2,1),transform .28s cubic-bezier(.2,.7,.2,1),opacity .28s}
-.mapcard.on{border-color:var(--accent);transform:translateX(-50%);box-shadow:0 0 22px rgba(255,181,71,.22)}
+/* --w: a card's width. --d: how far the side cards sit from the middle, as far out as they fit whole */
+.maps{position:relative;flex:1;min-width:0;display:grid;padding:6px 0;container-type:inline-size;isolation:isolate}
+.mapcard{grid-area:1/1;position:relative;--w:max(150px,min(56cqw,(100vh - 168px)*1.4));--d:min(var(--w)*.5,50cqw - var(--w)*.41);width:var(--w);box-sizing:border-box;justify-self:start;display:grid;grid-template-columns:1fr auto;gap:5px 4px;padding:7px;border-radius:11px;background:var(--panel-2);font-size:14px;text-align:left;left:50%;transform:translateX(-50%) scale(.82);border-color:#4a5a82;filter:brightness(.78);transition:transform .28s cubic-bezier(.2,.7,.2,1),opacity .28s,filter .28s}
+/* the previous and next maps, whole cards tucked behind the middle one */
+.mapcard.left{transform:translateX(calc(-50% - var(--d))) scale(.82)}
+.mapcard.right{transform:translateX(calc(-50% + var(--d))) scale(.82)}
+.mapcard:not(.on) span{opacity:0}
+.mapcard.on{border-color:var(--accent);transform:translateX(-50%);filter:none;box-shadow:0 0 0 1px rgba(8,12,24,.9),0 0 20px 6px rgba(4,7,14,.7),0 0 24px rgba(255,181,71,.22)}
 .mapcard canvas{grid-column:1/-1;width:100%;height:auto;aspect-ratio:3/2;border:0;border-radius:6px;display:block;cursor:inherit}
 .mapcard .lock{display:none;position:absolute;left:50%;top:42%;width:34px;height:34px;transform:translate(-50%,-50%);fill:var(--panel);stroke:var(--fg);stroke-width:1.4;stroke-linecap:round}
 .mapcard.locked .lock{display:block}
+.mapcard.left .lock{left:20%}
+.mapcard.right .lock{left:80%}
 .mapcard.locked canvas{opacity:.3}
 .mapcard.locked span{color:var(--muted)}
 .mapcard .best{color:var(--muted);font-weight:400;font-size:12px;align-self:center;white-space:nowrap}
 .mapcard .best i{font-style:normal;color:var(--accent);letter-spacing:0}
-.diffs{display:flex;align-self:center;width:min(100%,300px)}
+.diffs{position:relative;z-index:1;display:flex;align-self:center;width:min(100%,300px)}
 .diffs button{flex:1;min-height:38px;border-radius:0;margin-left:-1px;background:rgba(27,36,57,.85)}
 .diffs button:first-child{border-radius:9px 0 0 9px;margin-left:0}
 .diffs button:last-child{border-radius:0 9px 9px 0}
@@ -217,7 +224,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   .home-menu{grid-template:"more" auto "logo" auto "map" auto "play" auto / minmax(0,1fr);align-content:space-evenly;justify-items:center;gap:18px;max-width:520px}
   .home-more{justify-content:center}
   .logo,.home-map{width:100%}
-  .mapcard{width:62%}
+  .mapcard{--w:62cqw}
 }
 @media (orientation:landscape) and (max-height:350px){.home-menu{gap:6px 24px;padding-block:8px}.home-map{gap:6px}.cta{min-height:46px}.diffs button{min-height:34px}}
 @media (min-height:600px) and (orientation:landscape){.home-menu{align-content:center;grid-template-rows:auto auto;gap:36px 48px}}
@@ -2780,7 +2787,8 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     for (const b of els.maps.children) {
       const r = role[Number(b.dataset.i)];
       b.classList.toggle("on", r === "center");
-      b.style.left = r === "left" ? "18%" : r === "right" ? "82%" : "50%";
+      b.classList.toggle("left", r === "left");
+      b.classList.toggle("right", r === "right");
       b.style.zIndex = r === "center" ? "10" : r ? "5" : "0";
       b.style.opacity = r ? "1" : "0";
       b.style.pointerEvents = r ? "auto" : "none";
