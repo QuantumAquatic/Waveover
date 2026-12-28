@@ -2921,8 +2921,17 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       if (box.left < safe.l || box.top < safe.t || box.right > trayLeft() || box.bottom > viewH() - safe.b || covers.some(c => overlaps(c, box))) continue;
       const seen = route.filter(t => Math.hypot(t.x - x, t.y - y) <= range).length;
       // on the arrows: a few steps in from IN, near the first tower, so the bend is easy to see
-      const longer = onPath ? 3 * (routeWith(x, y).length - route.length) : 0; // a bend that also makes the walk longer is best
-      const score = seen + longer - (onPath && first ? 2 * Math.abs(Math.hypot(first.x - x, first.y - y) - 2) : 0) - 0.3 * Math.hypot(ENT.x - x, ENT.y - y);
+      if (onPath && S.towers.length > 1) {
+        // the third tower: on the arrows, close to the first two so the three make a triangle. The path must bend around it
+        // and carry on, not go off a completely different way
+        const [a, b] = S.towers, bent = routeWith(x, y);
+        if ((b.x - a.x) * (y - a.y) === (b.y - a.y) * (x - a.x)) continue; // all in one line
+        if (bent.filter(t => on.has(idx(t.x, t.y))).length < route.length * 0.75) continue;
+        const near = -Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y) + 0.4 * Math.min(2, bent.length - route.length);
+        if (near > bs) { bs = near; best = { x, y }; }
+        continue;
+      }
+      const score = seen - (onPath && first ? 2 * Math.abs(Math.hypot(first.x - x, first.y - y) - 2) : 0) - 0.3 * Math.hypot(ENT.x - x, ENT.y - y);
       if (score > bs) { bs = score; best = { x, y }; }
     }
     tut.tile = best;
