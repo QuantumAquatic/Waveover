@@ -149,7 +149,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 .howpanel .howto{font-size:14px}
 .howpanel details{background:var(--panel-2);border-radius:8px;padding:6px 10px;margin-top:4px}
 .howpanel summary{cursor:pointer;font-weight:600;padding:4px 0}
-#howClose{align-self:center;margin-top:8px}
+#howClose,#tutBtn{align-self:center;margin-top:8px}
 .scorebox{margin:0 0 14px}
 .scorebox[hidden]{display:none}
 .sbar{position:relative;display:flex;height:16px;border-radius:8px;background:var(--panel-2);overflow:hidden;border:1px solid var(--line)}
@@ -218,6 +218,15 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 @media (orientation:landscape) and (max-height:350px){.home-menu{gap:6px 24px;padding-block:8px}.home-map{gap:6px}.cta{min-height:46px}.diffs button{min-height:34px}}
 @media (min-height:600px) and (orientation:landscape){.home-menu{align-content:center;grid-template-rows:auto auto;gap:36px 48px}}
 @media (prefers-reduced-motion:reduce){.mapcard{transition:none}}
+/* first-run tutorial: a tip, and a ring around the thing to tap */
+.tip{position:fixed;z-index:9;width:300px;max-width:calc(100vw - 190px);box-sizing:border-box;padding:11px 13px 8px;background:rgba(13,19,34,.96);border:1px solid var(--accent);border-radius:12px;box-shadow:0 8px 26px rgba(0,0,0,.5);pointer-events:none}
+.tip p{margin:0;font-size:15px;line-height:1.4}
+.tip div{display:flex;align-items:center;justify-content:space-between;margin-top:4px;color:var(--muted);font-size:12px}
+.tip button{pointer-events:auto;min-height:36px;margin-right:-6px;padding:4px 12px;background:none;border-color:transparent;color:var(--accent)}
+.ring{position:fixed;left:0;top:0;z-index:8;box-sizing:border-box;border:3px solid var(--accent);border-radius:10px;box-shadow:0 0 18px rgba(255,181,71,.7);pointer-events:none;animation:ring 1.1s ease-in-out infinite alternate}
+@keyframes ring{from{opacity:.45}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ring{animation:none}}
+.tut .msg{bottom:auto;top:calc(50px + var(--st))}
 /* landscape only: a phone or tablet held upright gets this instead of the game */
 .turn{display:none}
 @media (orientation:portrait) and (pointer:coarse){
@@ -302,6 +311,9 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   </footer>
 
 
+<div id="ring" class="ring" aria-hidden="true" hidden></div>
+<div id="tip" class="tip" hidden><p id="tipText" role="status" aria-live="polite"></p><div><span id="tipCount"></span><button id="tipSkip" type="button">Skip tutorial</button></div></div>
+
 <div id="overlay" class="overlay" hidden>
   <div class="box">
     <h2 id="ovTitle"></h2>
@@ -363,6 +375,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
           <li>Upgrade towers up to level 4. Selling refunds half what you spent.</li>
         </ul>
         <div id="homeGuides"></div>
+        <button id="tutBtn" class="mi" type="button">Play the tutorial</button>
         <button id="howClose" class="mi" type="button">Back</button>
       </div>
     </div>
@@ -1345,7 +1358,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     }
 
     if (S.nextIn !== null) {
-      S.nextIn -= dt;
+      if (!tutHolds()) S.nextIn -= dt;
       if (S.nextIn <= 0) startWave();
     } else if (S.wave > 0 && S.wave < MAX_WAVE && S.t - S.waveStart[S.wave] > WAVE_TIMEOUT - PREP_TIME) {
       S.nextIn = PREP_TIME; // a long wave doesn't hold up the next one: it still comes 60 s after this one began
@@ -2239,7 +2252,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     if (S.over) {
       els.next.textContent = S.over === "win" ? "Victory" : "Defeated";
     } else if (S.nextIn !== null) {
-      els.next.textContent = "Wave " + (S.wave + 1) + " in " + Math.ceil(S.nextIn) + "s";
+      els.next.textContent = tutHolds() ? "Wave 1 waits for you" : "Wave " + (S.wave + 1) + " in " + Math.ceil(S.nextIn) + "s";
     } else {
       els.next.textContent = "Wave " + S.wave + " · " + (S.spawns.length + S.creeps.length) + " creeps left";
     }
@@ -2509,6 +2522,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   let homeOut = null; // the menu's fade-out while a match is starting
   function showHome() {
     if (!atHome) { saveRun(); sfx("close"); } // the run waits here for Continue
+    stopTutorial();
     atHome = true;
     document.body.classList.add("athome");
     els.menu.hidden = true;
@@ -2544,10 +2558,11 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   }
   const saveLabel = d => (d.wave ? "Wave " + d.wave : "Before wave 1") + " · " + MAPS[d.map].name + " · " + DIFFS[d.diff].name;
   // starting over a saved run asks first
-  function askStart() {
+  function askStart(withTutorial) {
     const d = readSave();
-    if (!d) { startMatch(); return; }
-    ask("Start a new run?", "It replaces your saved one: " + saveLabel(d) + ".", "New run", "Keep my run", () => startMatch());
+    const go = () => { if (withTutorial === true) tutDone = false; startMatch(); };
+    if (!d) { go(); return; }
+    ask("Start a new run?", "It replaces your saved one: " + saveLabel(d) + ".", "New run", "Keep my run", go);
   }
   // the one yes-or-no box. The game is frozen while it is open
   let onYes = null;
@@ -2565,6 +2580,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     document.body.classList.remove("athome");
     els.confirm.hidden = true;
     if (saved) {
+      stopTutorial();
       restoreRun(saved);
       openBoard();
       flash("Paused. Press play when you're ready.");
@@ -2842,6 +2858,101 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     });
   }
 
+  // ---------- tutorial ----------
+  // Plays on a new player's first run. Each step points at the real button or tile and moves on when the player does it.
+  // Wave 1 waits until they have built. It is remembered as done when finished or skipped; quitting halfway starts it over.
+  const TUT_KEY = "waveover-tutorial";
+  // people who already have a score or a run from before the tutorial existed don't need it
+  let tutDone = store.get(TUT_KEY) === "1" || (store.get(TUT_KEY) === null && (loadHigh().length > 0 || !!readSave()));
+  let tut = null; // { i: step, at: when it began, tile, corner }
+  const $tile = t => t && { left: cam.x + t.x * cam.z, top: cam.y + t.y * cam.z, right: cam.x + (t.x + 1) * cam.z, bottom: cam.y + (t.y + 1) * cam.z };
+  const overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  const holding = () => !!S.selType && S.gold >= TOWERS[S.selType].cost;
+  const upgradable = () => S.towers.filter(t => t.level < 4 && upgradeCost(t) <= S.gold);
+  const TUT = [
+    { hold: true, text: () => "Creeps walk from IN to OUT along the arrows. Tap the <b>Dart</b> to pick a tower.", at: () => towerBtns.dart, done: () => holding() || S.towers.length > 0 },
+    { hold: true, text: () => (holding() ? "" : "Tap the <b>Dart</b> again. ") + "Tap the glowing tile to build. Towers shoot anything in range.", at: () => (holding() ? tutTile(false) : towerBtns.dart), done: () => S.towers.length > 0 },
+    { hold: true, text: () => (S.towers.length < 2 ? "Creeps have to walk around your towers. Build <b>on the arrows</b> to bend their path." : "See the arrows move? One more Dart will help with wave 1."), at: () => (holding() ? tutTile(S.towers.length < 2) : towerBtns.dart), done: () => S.gold < TOWERS.dart.cost },
+    { text: () => "Ready? Tap <b>Call next wave</b>, or wait for the timer.", at: () => els.call, done: () => S.wave > 0 },
+    { text: () => "Every kill pays gold. Every creep that reaches OUT costs a life.", done: () => clock - tut.at > 5 && (S.kills > 2 || S.cleared[1]) },
+    { when: () => upgradable().length > 0, text: () => (S.selTower ? "Tap <b>Upgrade</b>. The green numbers show what you'll get." : "You have enough gold for an upgrade. Tap the glowing tower."), at: () => (S.selTower ? $("upBtn") : $tile(upgradable()[0])), done: () => S.towers.some(t => t.level > 1) || S.wave > 3 },
+    { text: () => "That's it! <b>Next</b> shows what's coming. Some creeps ignore some towers, so build a mix. The guides are in Menu.", at: () => $("preview"), done: () => clock - tut.at > 14, last: true },
+  ];
+  const tutHolds = () => !!tut && !S.demo && !!TUT[tut.i].hold && S.wave === 0;
+  // a good tile to suggest: near IN, in view, not under a button. onPath: on the arrows, else beside them
+  function tutTile(onPath) {
+    if (tut.tile && !placeError(S.selType, tut.tile.x, tut.tile.y)) return $tile(tut.tile);
+    const route = currentRoute(), on = new Set(route.map(t => idx(t.x, t.y))), range = TOWERS.dart.range;
+    const covers = [...document.querySelectorAll(".dock, .dockleft > *, .waveinfo > *, #tip, header.top .stats, #menuBtn")].map(e => e.getBoundingClientRect());
+    const first = S.towers[0];
+    let best = null, bs = -1e9;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const box = $tile({ x, y });
+      if (on.has(idx(x, y)) !== onPath || placeError(S.selType, x, y)) continue;
+      if (box.left < safe.l || box.top < safe.t || box.right > trayLeft() || box.bottom > viewH() - safe.b || covers.some(c => overlaps(c, box))) continue;
+      const seen = route.filter(t => Math.hypot(t.x - x, t.y - y) <= range).length;
+      // on the arrows: a few steps in from IN, near the first tower, so the bend is easy to see
+      const score = seen - (onPath && first ? 2 * Math.abs(Math.hypot(first.x - x, first.y - y) - 2) : 0) - 0.3 * Math.hypot(ENT.x - x, ENT.y - y);
+      if (score > bs) { bs = score; best = { x, y }; }
+    }
+    tut.tile = best;
+    return $tile(best);
+  }
+  function startTutorial() {
+    store.set(TUT_KEY, "0");
+    tut = { i: 0, at: clock, tile: null, corner: 0 };
+    document.body.classList.add("tut");
+  }
+  function stopTutorial(finished) {
+    if (finished) { tutDone = true; store.set(TUT_KEY, "1"); }
+    tut = null;
+    document.body.classList.remove("tut");
+    $("tip").hidden = $("ring").hidden = true;
+  }
+  let tipHtml = "";
+  function tickTutorial() {
+    if (!tut) return;
+    if (S.over) { stopTutorial(true); return; }
+    // calling the wave early skips the building steps
+    if (S.wave > 0 && tut.i < 4) { tut.i = 4; tut.at = clock; }
+    while (TUT[tut.i].done()) {
+      if (TUT[tut.i].last) { stopTutorial(true); return; }
+      tut.i++; tut.at = clock; tut.tile = null;
+    }
+    const st = TUT[tut.i], tip = $("tip"), ring = $("ring");
+    const show = (!st.when || st.when()) && !S.preview; // out of the way while a tower is being dragged
+    tip.hidden = !show;
+    if (!show) { ring.hidden = true; return; }
+    const html = st.text();
+    if (html !== tipHtml) { tipHtml = html; $("tipText").innerHTML = html; }
+    $("tipCount").textContent = tut.i + 1 + " of " + TUT.length;
+    $("tipSkip").textContent = st.last ? "Got it" : "Skip tutorial";
+    // the tip stays in its corner until that would cover the target or a tower's card, then takes the clearest other one
+    const right = "right:" + (SIDE_W + 12 + safe.r) + "px;", left = "left:" + (12 + safe.l) + "px;", top = "top:" + (50 + safe.t) + "px", low = "bottom:" + (50 + safe.b) + "px", mid = "bottom:" + (104 + safe.b) + "px";
+    const corners = [right + low, right + top, left + top, left + mid];
+    const a = st.at && st.at(), goal = a && (a.getBoundingClientRect ? a.getBoundingClientRect() : a);
+    const avoid = [goal, !els.tcard.hidden && els.tcard.getBoundingClientRect()].filter(Boolean);
+    const covered = c => {
+      tip.style.cssText = corners[c];
+      const me = tip.getBoundingClientRect();
+      return avoid.reduce((sum, b) => sum + Math.max(0, Math.min(me.right, b.right) - Math.max(me.left, b.left)) * Math.max(0, Math.min(me.bottom, b.bottom) - Math.max(me.top, b.top)), 0);
+    };
+    let least = covered(tut.corner);
+    if (least > 0) for (let c = 0; c < corners.length; c++) { const v = covered(c); if (v < least) { least = v; tut.corner = c; } }
+    tip.style.cssText = corners[tut.corner];
+    ring.hidden = !goal || goal.right <= goal.left;
+    if (ring.hidden) return;
+    ring.style.transform = "translate(" + (goal.left - 4) + "px," + (goal.top - 4) + "px)";
+    ring.style.width = goal.right - goal.left + 8 + "px";
+    ring.style.height = goal.bottom - goal.top + 8 + "px";
+  }
+  $("tipSkip").addEventListener("click", () => {
+    const early = tutHolds();
+    stopTutorial(true);
+    if (early) flash("Wave 1 in " + Math.ceil(S.nextIn) + " seconds. Build your defenses.");
+  });
+  $("tutBtn").addEventListener("click", () => { els.howPanel.hidden = true; askStart(true); });
+
   // ---------- loop ----------
   function openBoard() {
     bits = []; pops = []; shake = hurt = 0;
@@ -2854,7 +2965,8 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   function reset() {
     S = newState();
     openBoard();
-    flash("Wave 1 in " + FIRST_PREP + " seconds. Build your defenses.");
+    if (!atHome && !tutDone) startTutorial();
+    else flash("Wave 1 in " + FIRST_PREP + " seconds. Build your defenses.");
     renderInfo(true);
   }
 
@@ -2877,6 +2989,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     else {
       hud();
       positionTcard();
+      tickTutorial();
       if ((saveIn -= dt) <= 0) { saveIn = 3; saveRun(); }
     }
     requestAnimationFrame(frame);
