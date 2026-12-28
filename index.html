@@ -12,8 +12,9 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Waveover</title>
 <meta name="claude:search" content="A single-player tower defense game set in a maze. Build towers, shape the path, and stop waves of creeps before they reach the exit. Six towers and six creep types, 25 waves, with a boss every fifth wave. Similar to classic maze-building tower defense games.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
+@font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url(fonts/space-grotesk.woff2) format("woff2");font-weight:300 700;font-display:swap}
 :root{
   color-scheme:dark;
   --bg:#0b1020; --panel:#141b2d; --panel-2:#1b2439; --line:#26314a;
@@ -119,17 +120,19 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 .wavetxt{font-size:12px;color:var(--muted);white-space:nowrap;text-shadow:0 1px 3px #000}
 .tray{flex:1;min-height:0;pointer-events:auto;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;padding:2px;scrollbar-width:none}
 .tray::-webkit-scrollbar{display:none}
-.tray button{flex:1 1 0;width:100%;min-height:40px;max-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:2px;background:none;border:0;touch-action:pan-y;user-select:none;text-shadow:0 1px 3px #000}
+.tray button{flex:1 1 0;width:100%;min-height:40px;max-height:70px;display:grid;grid-template:"name name" auto "icon cost" auto / auto auto;align-content:center;align-items:center;justify-content:center;gap:1px 4px;padding:2px 0;background:none;border:0;touch-action:pan-y;user-select:none;text-shadow:0 1px 3px #000}
 .tray button.poor{opacity:.42}
-.tray button svg{width:auto;height:min(30px,6.4vh);aspect-ratio:1;display:block;filter:drop-shadow(0 1px 2px #000)}
+.tray button svg{grid-area:icon;width:auto;height:min(30px,6.8vh);aspect-ratio:1;display:block;filter:drop-shadow(0 1px 2px #000)}
 .tray button.on svg{filter:drop-shadow(0 0 4px var(--accent)) drop-shadow(0 1px 2px #000)}
-.tray button span{font-size:10px;font-weight:600;line-height:1.1;text-align:center}
-.tray button .c{font-size:10px;color:var(--accent);font-weight:400;line-height:1.1;white-space:nowrap}
+.tray button span{grid-area:name;font-size:12px;font-weight:600;line-height:1.1;text-align:center}
+.tray button .c{grid-area:cost;font-size:12px;color:var(--accent);font-weight:400;line-height:1.1;white-space:nowrap}
 .tcard{position:fixed;left:0;top:0;z-index:7;width:210px;padding:10px;background:rgba(13,19,34,.94);border:1px solid var(--line);border-radius:10px;pointer-events:auto}
 .tcard .info{min-height:0;font-size:13px;margin:0}
 .tcard .big{margin:0 0 6px;font-size:15px}
 .tcard dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0 0 8px;font-size:12px}
 .tcard dt,.tcard dd{margin:0}
+.tcard .up{color:var(--good);font-weight:600}
+.tcard dd{white-space:nowrap}
 .tcard .row{flex-direction:row;gap:6px}
 .tcard.stats{width:240px}
 .tcard.stats .info{font-size:14px}
@@ -215,9 +218,19 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 @media (orientation:landscape) and (max-height:350px){.home-menu{gap:6px 24px;padding-block:8px}.home-map{gap:6px}.cta{min-height:46px}.diffs button{min-height:34px}}
 @media (min-height:600px) and (orientation:landscape){.home-menu{align-content:center;grid-template-rows:auto auto;gap:36px 48px}}
 @media (prefers-reduced-motion:reduce){.mapcard{transition:none}}
+/* landscape only: a phone or tablet held upright gets this instead of the game */
+.turn{display:none}
+@media (orientation:portrait) and (pointer:coarse){
+  .turn{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:var(--bg);text-align:center}
+  .turn svg{width:72px;height:72px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .turn b{font:700 22px 'Space Grotesk',system-ui,sans-serif}
+  .turn span{color:var(--muted);max-width:260px}
+}
 </style>
 </head>
 <body>
+
+<div class="turn"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="17" width="38" height="22" rx="4"/><path d="M38 24v8M17 10a14 14 0 0114-3M28 3.5l3.5 3.5L28 10.5"/></svg><b>Turn your device sideways</b><span>If the screen doesn't turn, switch off rotation lock.</span></div>
 
 <header class="top">
   <div class="brand">Waveover</div>
@@ -235,7 +248,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
           <dt><svg viewBox="0 0 16 16"><polygon points="8,1.5 14.5,14.5 1.5,14.5" fill="#7dd3fc"/></svg>Dart</dt><dd>Fast single target. Cheap and weak.</dd>
           <dt><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#fb923c"/></svg>Mortar</dt><dd>Lobs a shell that splashes everything near its target. Takes a moment to land.</dd>
           <dt><svg viewBox="0 0 16 16"><polygon points="8,1 15,8 8,15 1,8" fill="#c4b5fd"/></svg>Railgun</dt><dd>Huge damage. Fires at the creep closest to the exit. Hits Ghosts. A last resort.</dd>
-          <dt><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#67e8f9"/></svg>Frost</dt><dd>No damage. Slows creeps in range: 60% at level 1, down to 30% at level 4. Stacks up to 3 times, but never below 15% speed. Ghosts take half the slow.</dd>
+          <dt><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#67e8f9"/></svg>Frost</dt><dd>No damage. Slows creeps in range by 40% at level 1, up to 70% at level 4. Stacks up to 3 times, to 85% at most. Ghosts take half the slow.</dd>
           <dt><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4" fill="#facc15"/><circle cx="8" cy="8" r="6.8" fill="none" stroke="#facc15" stroke-width="1.2"/></svg>Laser</dt><dd>Touching Lasers link and drain one target together. Each extra Laser gives the whole set +25% damage, up to 6 links. A full set of 6 gets another 1.5x on top.</dd>
           <dt><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" fill="#f472b6"/><circle cx="8" cy="8" r="6.5" fill="none" stroke="#f472b6" stroke-width="1.5"/></svg>Pulse</dt><dd>Splits its damage evenly between every creep in range. One lone creep takes it all.</dd>
           <dt><svg viewBox="0 0 16 16"><path d="M8 1 L9.6 6.4 L15 8 L9.6 9.6 L8 15 L6.4 9.6 L1 8 L6.4 6.4 Z" fill="#f0abfc"/></svg>Beacon</dt><dd>Costs 250. Shoots nothing, with a large range like the Railgun. Per Beacon level, towers in range get +10% damage, +10% fire rate and +5% kill gold. Level 4 gives +40%, +40% and +20%. Only the strongest Beacon in range counts.</dd>
@@ -257,6 +270,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
         </dl>
       </details>
       <button id="musicItem" type="button">Music: on</button>
+      <button id="buzzItem" type="button" hidden>Vibration: on</button>
       <button id="resetItem" type="button">Reset run</button>
       <button id="backItem" type="button">Save and quit to menu</button>
     </div>
@@ -571,13 +585,6 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     document.getElementById("scoreDiff").textContent = DIFFS[diff].name;
     el.textContent = "";
     const list = loadHigh().filter(r => diffOf(r) === diff).slice(0, 5);
-    if (!list.length) {
-      const p = document.createElement("p");
-      p.className = "muted";
-      p.textContent = "No scores yet. Finish a run to set one.";
-      el.appendChild(p);
-      return;
-    }
     list.forEach((r, i) => {
       const row = document.createElement("div");
       row.className = "hrow";
@@ -593,7 +600,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     dart:   { name: "Dart",   cost: 15, range: 3.5, cd: 0.5, dmg: 4,  color: "#7dd3fc", desc: "Fast single target. Cheap and weak." },
     mortar: { name: "Mortar", cost: 30, upgBase: 40, range: 4,   cd: 1.8, dmg: 14, color: "#fb923c", desc: "Splash damage around the target.", splash: 1.5 },
     railgun: { name: "Railgun", cost: 100, range: 7, cd: 3, dmg: 155, color: "#c4b5fd", desc: "Huge damage. Fires at the creep closest to the exit. Hits Ghosts. A last resort." },
-    frost:  { name: "Frost",  cost: 40, range: 3,   cd: 0.5, dmg: 0,  color: "#67e8f9", desc: "No damage. Slows creeps in range to 60%, down to 30% at level 4. Stacks up to 3 times, but never slows a creep below 15% speed.", slowDur: 0.6 },
+    frost:  { name: "Frost",  cost: 40, range: 3,   cd: 0.5, dmg: 0,  color: "#67e8f9", desc: "No damage. Slows creeps in range by 40%, up to 70% at level 4. Stacks up to 3 times, to 85% at most.", slowDur: 0.6 },
     beacon: { name: "Laser", cost: 50, range: 3.5, cd: 0.6, dmg: 5,  color: "#facc15", desc: "Touching Lasers link and drain one target together. Each extra Laser gives the whole set +25% damage. A full set of 6 gets another 1.5x and a gold border." },
     pulse:  { name: "Pulse",  cost: 70, range: 2.5, cd: 1.2, dmg: 40, color: "#f472b6", desc: "Splits its damage evenly between every creep in range. One lone creep takes it all." },
     aura:   { name: "Beacon", cost: 250, range: 7, cd: 1, dmg: 0, color: "#f0abfc", aura: true, desc: "No shots. Per Beacon level, towers in range get +10% damage, +10% fire rate and +5% kill gold. Level 4 gives +40%, +40% and +20%. Only the strongest Beacon in range counts." },
@@ -1896,9 +1903,23 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     win: () => { [0, 2, 3, 5, 7, 10].forEach((n, i) => play({ f: note(n + 5), dur: 0.5, type: "triangle", vol: 0.14, at: i * 0.12, echo: 0.8 })); [[110, 0], [174.6, 0.36], [130.8, 0.72], [261.6, 0.72], [329.6, 0.72]].forEach(([f, at]) => play({ f, dur: 1.1, type: "sawtooth", vol: 0.07, in: 0.04, cut: 1100, at, echo: 0.6 })); },
     lose: () => { [440, 392, 349.2, 329.6].forEach((f, i) => play({ f, dur: 0.6, type: "triangle", vol: 0.15, at: i * 0.24, echo: 0.8 })); play({ f: 82.4, to: 41.2, dur: 1.8, type: "sawtooth", vol: 0.1, cut: 900, at: 0.1, echo: 0.5 }); },
   };
+  // vibration, in ms (on, off, on...). It follows the sounds but has its own switch. Only the moments that matter buzz,
+  // and never more than one every BUZZ_GAP ms, so a busy fight doesn't rattle. The app version can swap in native haptics here
+  const BUZZ = { place: 12, upgrade: [12, 40, 22], sell: 18, deny: [14, 50, 14], special: [30, 60, 30], leak: 55, bigkill: [35, 40, 70], win: [30, 60, 30, 60, 110], lose: [130, 70, 190] };
+  const BUZZ_GAP = 220, canBuzz = !!navigator.vibrate && window.matchMedia("(pointer: coarse)").matches;
+  let buzzOff = false, buzzAt = -1e9;
+  try { buzzOff = localStorage.getItem("waveover-buzz-off") === "1"; } catch (_) {}
+  function buzz(name) {
+    if (!canBuzz || buzzOff || atHome || !BUZZ[name]) return;
+    const now = performance.now(), end = name === "win" || name === "lose";
+    if (!end && now - buzzAt < BUZZ_GAP) return;
+    buzzAt = now;
+    navigator.vibrate(BUZZ[name]);
+  }
   const lastSfx = {}, UI_SFX = new Set(["tap", "start", "slide", "level", "tick", "open", "close", "ask"]);
   // gap: least real time between two plays, in ms. x: where on the board, for stereo. arg: extra detail for some sounds
   function sfx(name, gap, x, arg) {
+    buzz(name);
     // on the home screen only its own sounds play, not the match behind it. They may also be the first touch, while
     // the phone is still waking the sound up: they are queued and play as soon as it is ready
     const ui = UI_SFX.has(name);
@@ -1977,6 +1998,8 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   }
   function showSound() {
     els.mute.textContent = muted ? "Sound off" : "Sound on";
+    $("buzzItem").hidden = !canBuzz;
+    $("buzzItem").textContent = buzzOff ? "Vibration: off" : "Vibration: on";
     $("musicItem").textContent = musicOff ? "Music: off" : "Music: on";
     for (const [id, off, name] of [["homeMute", muted, "Sound"], ["homeMusic", musicOff, "Music"]]) {
       $(id).setAttribute("aria-pressed", !off);
@@ -1985,6 +2008,12 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   }
   els.mute.addEventListener("click", () => setMuted(!muted));
   for (const id of ["musicItem", "homeMusic"]) $(id).addEventListener("click", () => setMusicOff(!musicOff));
+  $("buzzItem").addEventListener("click", () => {
+    buzzOff = !buzzOff;
+    try { localStorage.setItem("waveover-buzz-off", buzzOff ? "1" : "0"); } catch (_) {}
+    showSound();
+    if (!buzzOff) navigator.vibrate(20);
+  });
   // a soft tick for menu buttons. Buttons that already make their own sound are left out
   document.addEventListener("click", e => {
     const b = e.target.closest("button");
@@ -2037,6 +2066,21 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     renderInfo(true);
   }
 
+  // the numbers on a built tower's card: [name, value now, value after the next upgrade]
+  const num = v => String(v < 10 ? Math.round(v * 10) / 10 : Math.round(v));
+  const pctOf = v => Math.round(v * 100) + "%";
+  function statRows(t) {
+    const def = TOWERS[t.type], next = t.level < 4 ? { ...t, level: t.level + 1 } : null;
+    const row = (name, f) => next ? [name, f(t), f(next)] : [name, f(t)];
+    const rows = [];
+    if (def.aura) rows.push(row("Damage, fire rate", o => "+" + pctOf(AURA_STEP * o.level)), row("Kill gold", o => "+" + pctOf(AURA_GOLD * o.level)));
+    else if (t.type === "frost") rows.push(row("Slows by", o => pctOf(1 - FROST_SLOW[o.level - 1])));
+    else if (t.type === "beacon") rows.push(row("Damage per second", o => num(dmgOf(o) / cdOf(o)))); // a Laser drains without a pause
+    else rows.push(row("Damage", o => num(dmgOf(o))), row("Fires every", o => cdOf(o).toFixed(cdOf(o) < 1 ? 2 : 1).replace(/0$/, "") + " s"));
+    rows.push(row("Range", o => rangeOf(o).toFixed(1)));
+    return rows;
+  }
+
   let infoKey = "";
   function renderInfo(force) {
     if (S.selType !== statsKey) statsKey = null;
@@ -2050,10 +2094,8 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
         infoKey = key;
         const ucost = upgradeCost(t);
         html = '<div class="big" style="font-size:16px;margin-bottom:6px">' + def.name + ' · level ' + t.level + '</div>' +
-          '<dl>' + (def.aura ? '<dt>Damage and fire rate</dt><dd>+' + Math.round(AURA_STEP * t.level * 100) + '%</dd><dt>Kill gold</dt><dd>+' + Math.round(AURA_GOLD * t.level * 100) + '%</dd>' +
-            '<dt>Towers boosted</dt><dd>' + S.towers.filter(o => !TOWERS[o.type].aura && Math.hypot(o.x - t.x, o.y - t.y) <= rangeOf(t)).length + '</dd>'
-            : '<dt>Damage</dt><dd>' + Math.round(dmgOf(t)) + '</dd>') +
-          '<dt>Range</dt><dd>' + rangeOf(t).toFixed(1) + ' tiles</dd>' +
+          '<dl>' + statRows(t).map(([name, now, next]) => '<dt>' + name + '</dt><dd>' + now + (next !== undefined && next !== now ? ' <span class="up">→ ' + next + '</span>' : '') + '</dd>').join('') +
+          (def.aura ? '<dt>Towers boosted</dt><dd>' + S.towers.filter(o => !TOWERS[o.type].aura && Math.hypot(o.x - t.x, o.y - t.y) <= rangeOf(t)).length + '</dd>' : '') +
           (links ? '<dt>Linked</dt><dd>' + links + ' of ' + BEACON_MAX_LINK + '</dd><dt>Link bonus</dt><dd>' + linkMul(links).toFixed(2).replace(/\.?0+$/, "") + 'x damage</dd>' : '') +
           '<dt>Invested</dt><dd>' + t.spent + ' gold</dd></dl>' +
           '<div class="row"><button id="upBtn" type="button"></button><button id="sellBtn" type="button"></button></div>';
@@ -2077,8 +2119,9 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       if (force || key !== infoKey) {
         infoKey = key;
         const def = TOWERS[statsKey];
-        const dmgLine = def.dmg ? '<dt>Damage</dt><dd>' + def.dmg + '</dd>' : '';
-        const rateLine = def.dmg && !def.aura ? '<dt>Fires every</dt><dd>' + def.cd + ' s</dd>' : '';
+        const steady = statsKey === "beacon";
+        const dmgLine = steady ? '<dt>Damage per second</dt><dd>' + num(def.dmg / def.cd) + '</dd>' : def.dmg ? '<dt>Damage</dt><dd>' + def.dmg + '</dd>' : statsKey === "frost" ? '<dt>Slows by</dt><dd>' + pctOf(1 - FROST_SLOW[0]) + '</dd>' : '';
+        const rateLine = def.dmg && !steady ? '<dt>Fires every</dt><dd>' + def.cd + ' s</dd>' : '';
         els.info.className = "info";
         els.info.innerHTML = '<div class="big" style="font-size:16px;margin-bottom:6px">' + def.name + '</div>' +
           '<div>' + def.desc + '</div><dl style="margin-top:8px">' + dmgLine + rateLine +
@@ -2352,6 +2395,9 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   const stepAway = () => { if (!atHome && !S.over) { S.paused = true; saveRun(); } };
   document.addEventListener("visibilitychange", () => { if (document.hidden) stepAway(); });
   window.addEventListener("pagehide", stepAway);
+  // turning the phone upright covers the game, so it pauses too
+  const upright = window.matchMedia("(orientation: portrait) and (pointer: coarse)");
+  upright.addEventListener("change", () => { if (upright.matches) stepAway(); });
   for (const v of SPEEDS) {
     const b = document.createElement("button");
     b.type = "button"; b.dataset.v = v; b.textContent = v + "×";
@@ -2430,6 +2476,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     els.startBtn.classList.toggle("main", !d);
     $("startLabel").textContent = d ? "New game" : "Start game";
     if (d) $("contInfo").textContent = saveLabel(d);
+    $("scoreBtn").hidden = !loadHigh().some(r => diffOf(r) === diff); // nothing to show until a run is finished on this difficulty
     for (const b of els.maps.children) {
       const best = bestOn(MAPS[b.dataset.i].name, diff), el = b.querySelector(".best");
       el.textContent = "";
@@ -2787,6 +2834,8 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   reset();
   showHome();
   requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
+  // sw.js keeps a copy of the game on the device, so it opens offline after the first visit
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
   for (const ev of ["resize", "orientationchange"]) window.addEventListener(ev, sizeCanvas);
 })();
 </script>
