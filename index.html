@@ -446,6 +446,21 @@ const store = (() => {
 })();
 
 store.ready.then(() => {
+  // ---------- one-time reset ----------
+  // Raise RESET to start every player fresh once: scores, the saved run, the difficulty and the tutorial (which locks the
+  // maps again). Sound, music and vibration choices stay. Old scores and the run are set aside under a backup key, unused
+  const RESET = "1";
+  if (store.get("waveover-reset") !== RESET) {
+    const old = {};
+    for (const k of ["waveover-highscores", "waveover-highscores-2", "waveover-run-1", "waveover-tutorial", "waveover-difficulty"]) {
+      const v = store.get(k);
+      if (v !== null) old[k] = v;
+      store.remove(k);
+    }
+    if (Object.keys(old).length) store.set("waveover-backup-" + RESET, JSON.stringify(old));
+    store.set("waveover-reset", RESET);
+  }
+
   // ---------- constants ----------
   const TILE = 32, W = 18, H = 12, MAX_WAVE = 25;
   let ENT, EXT; // set by loadMap
