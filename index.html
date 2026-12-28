@@ -444,7 +444,7 @@ store.ready.then(() => {
   let ENT, EXT; // set by loadMap
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const BASE_SPEED = 1.6, BASE_HP = 18.5, HP_GROWTH = 1.24, START_GOLD = 45, START_LIVES = 20, SELL_REFUND = 0.5;
-  const HEAT_STEP = 0.3, HEAT_NEIGH = 0.15, HEAT_MAX = 4, HEAT_DECAY = 0.97;
+  const HEAT_STEP = 0.3, HEAT_NEIGH = 0.15, HEAT_MAX = 4, HEAT_DECAY = 0.97, CHOKE_GOLD = 0.75; // CHOKE_GOLD: the most extra gold a kill on hot ground pays (0.75 = +75%)
   const BOSS_EVERY = 5, WAVE_TIMEOUT = 60, PREP_TIME = 12, FIRST_PREP = 20;
   const SPEEDS = [1, 2, 4, 8];
   const FROST_MAX_STACKS = 3, FROST_MIN_SPEED = 0.15, BEACON_LINK_BONUS = 0.25, BEACON_MAX_LINK = 6;
@@ -977,7 +977,7 @@ store.ready.then(() => {
     const tx = Math.floor(c.x), ty = Math.floor(c.y);
     const heatHere = S.heat[idx(tx, ty)] || 0;
     // whole gold is paid now and the fraction carries to the next kill, so small bonuses on 1-gold creeps still count
-    const exact = c.def.bounty * bountyMul(c.wave) * (1 + heatHere / HEAT_MAX) * killMul() + S.goldFrac;
+    const exact = c.def.bounty * bountyMul(c.wave) * (1 + CHOKE_GOLD * heatHere / HEAT_MAX) * killMul() + S.goldFrac;
     const gold = Math.floor(exact + 1e-9);
     S.goldFrac = Math.max(0, exact - gold);
     S.gold += gold;
@@ -1237,9 +1237,9 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     return true;
   }
 
-  // level 2 costs 1x, level 3 costs 1.75x, level 4 costs 4x the tower's base cost. A level 4 tower costs 7.75x in all and
-  // does about 7.9x the damage per second, so upgrading keeps up with building more
-  const UPGRADE_MULT = [1, 1.75, 4];
+  // level 2 costs 1.25x, level 3 costs 2x, level 4 costs 4.5x the tower's base cost. A level 4 tower costs 8.75x in all and
+  // does about 7.9x the damage per second, in one tile and with more range and kill gold
+  const UPGRADE_MULT = [1.25, 2, 4.5];
   function upgradeCost(t) {
     if (t.level >= 4) return 0;
     const d = TOWERS[t.type];
