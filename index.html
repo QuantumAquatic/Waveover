@@ -373,7 +373,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
           <li>Place towers on open ground. Creeps find their way around them.</li>
           <li>Creeps walk from IN to OUT along the arrows. Each one that gets through costs a life.</li>
           <li>Hold a tower over a tile to see the new route in amber before you build.</li>
-          <li>Clearing a wave pays a bonus. Gold you save earns 10% interest each wave, up to 50 gold.</li>
+          <li>Clearing a wave pays a bonus. Gold you save earns 10% interest each wave, up to 100 gold.</li>
           <li>Upgrade towers up to level 4. Selling refunds half what you spent.</li>
         </ul>
         <div id="homeGuides"></div>
@@ -450,7 +450,7 @@ store.ready.then(() => {
   const FROST_MAX_STACKS = 3, FROST_MIN_SPEED = 0.15, BEACON_LINK_BONUS = 0.25, BEACON_MAX_LINK = 6;
   const HERD_PACK_R = 2.5, HERD_MAX_SPEED = 2;
   const MORTAR_FLIGHT = 0.7, BOMB_STUN = 2.5, BEACON_FULL_BONUS = 1.5;
-  const INTEREST_RATE = 0.10, INTEREST_MAX = 50, LEVEL_DMG = [1, 1.5, 2.25, 4.5];
+  const INTEREST_RATE = 0.10, INTEREST_MAX = 100, LEVEL_DMG = [1, 1.5, 2.25, 4.5];
   const FROST_SLOW = [0.6, 0.5, 0.4, 0.3];
   // difficulty changes creep HP (start and growth per wave) and starting gold. Normal is the original balance
   const DIFFS = {
