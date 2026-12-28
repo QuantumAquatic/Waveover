@@ -377,7 +377,53 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 </div>
 
 <script>
-(() => {
+// ---------- storage ----------
+// Saves, scores and settings all go through here. In a browser that is localStorage. In the packaged app it is the phone's
+// own app storage (Capacitor Preferences), because phones may clear a web view's localStorage when space runs low.
+// App storage answers later, so everything is read into memory once before the game starts; after that get() is instant.
+const nativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const nativePlugin = name => (nativeApp && window.Capacitor.Plugins && window.Capacitor.Plugins[name]) || null;
+const store = (() => {
+  const PREFIX = "waveover-", mem = new Map(), queue = new Map();
+  let prefs = nativePlugin("Preferences"), busy = false;
+  const web = {
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    put(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} },
+  };
+  // one write at a time, and only the newest value of each key, so a slow phone can't fall behind or save out of order
+  async function flush() {
+    if (busy) return;
+    busy = true;
+    while (queue.size) {
+      const [key, value] = queue.entries().next().value;
+      queue.delete(key);
+      try { await (value === null ? prefs.remove({ key }) : prefs.set({ key, value })); } catch (_) {} // the next save tries again
+    }
+    busy = false;
+  }
+  function write(k, v) {
+    if (!prefs) { web.put(k, v); return; }
+    if ((mem.has(k) ? mem.get(k) : null) === v) return; // nothing new, such as an autosave while paused
+    if (v === null) mem.delete(k); else mem.set(k, v);
+    queue.set(k, v);
+    flush();
+  }
+  async function load() {
+    if (!prefs) return;
+    try {
+      const { keys } = await prefs.keys();
+      for (const key of keys.filter(k => k.startsWith(PREFIX))) mem.set(key, (await prefs.get({ key })).value);
+    } catch (_) { prefs = null; } // no app storage after all: use localStorage
+  }
+  return {
+    ready: load(),
+    get: k => (prefs ? (mem.has(k) ? mem.get(k) : null) : web.get(k)),
+    set: (k, v) => write(k, String(v)),
+    remove: k => write(k, null),
+  };
+})();
+
+store.ready.then(() => {
   // ---------- constants ----------
   const TILE = 32, W = 18, H = 12, MAX_WAVE = 25;
   let ENT, EXT; // set by loadMap
@@ -398,7 +444,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     hard: { name: "Hard", hp: 1.1, growth: 1.27, gold: START_GOLD },
   };
   let diff = "normal";
-  try { const d = localStorage.getItem("waveover-difficulty"); if (DIFFS[d]) diff = d; } catch (_) {}
+  try { const d = store.get("waveover-difficulty"); if (DIFFS[d]) diff = d; } catch (_) {}
   // the game is frozen whenever the in-game menu is open
   function isPaused() { return atHome || !document.getElementById("menu").hidden || !document.getElementById("confirm").hidden; }
 
@@ -555,7 +601,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
   const STAR_CUTS = [20, 40, 60, 80, 92]; // 5 stars: a win with few or no leaks and sensible spending
   const HI_KEY = "waveover-highscores-2"; // scores from the first scoring system aren't comparable, so they live under the old key
   function loadHigh() {
-    try { const a = JSON.parse(localStorage.getItem(HI_KEY) || "[]"); return Array.isArray(a) ? a.map(rescore) : []; } catch (_) { return []; }
+    try { const a = JSON.parse(store.get(HI_KEY) || "[]"); return Array.isArray(a) ? a.map(rescore) : []; } catch (_) { return []; }
   }
   // wins saved under the old, stricter gold par get the points the new par gives them. par: the PAR_SHARE a score was made with
   function rescore(r) {
@@ -577,7 +623,7 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
       seen[m] = true; count[d] = (count[d] || 0) + 1;
       return first || count[d] <= 5;
     });
-    try { localStorage.setItem(HI_KEY, JSON.stringify(kept)); } catch (_) {}
+    try { store.set(HI_KEY, JSON.stringify(kept)); } catch (_) {}
   }
   const bestOn = (map, d) => loadHigh().filter(r => diffOf(r) === d && mapKey(r) === map).sort((a, b) => b.pct - a.pct)[0];
   function renderHigh() {
@@ -665,15 +711,15 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
     data.heat = [...S.heat].map(h => Math.round(h * 1000) / 1000);
     data.towers = S.towers.map(t => pick(t, ["id", "type", "x", "y", "level", "spent", "cd", "stun"]));
     data.creeps = S.creeps.filter(c => c.alive).map(c => pick(c, ["id", "type", "wave", "x", "y", "tgt", "hp", "maxHp", "bodies", "bodyMax", "frost", "fv"]));
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (_) {}
+    try { store.set(SAVE_KEY, JSON.stringify(data)); } catch (_) {}
   }
   function readSave() {
     try {
-      const d = JSON.parse(localStorage.getItem(SAVE_KEY));
+      const d = JSON.parse(store.get(SAVE_KEY));
       return d && MAPS[d.map] && DIFFS[d.diff] && Array.isArray(d.towers) && Array.isArray(d.creeps) && d.towers.every(t => TOWERS[t.type]) && d.creeps.every(c => CREEPS[c.type]) ? d : null;
     } catch (_) { return null; }
   }
-  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (_) {} }
+  function clearSave() { try { store.remove(SAVE_KEY); } catch (_) {} }
   // puts a saved run on the board, paused
   function restoreRun(d) {
     if (d.rows) { MAPS[d.map].rows = d.rows; wallCount = d.walls; }
@@ -1767,7 +1813,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   // Effects and music each have a bus. Both end in one limiter, so a busy fight at 8x can't distort.
   // Everything is tuned to A minor, so effects sit with the music.
   let AC = null, bus = null, voices = [], muted = false, musicOff = false;
-  try { muted = localStorage.getItem("waveover-muted") === "1"; musicOff = localStorage.getItem("waveover-music-off") === "1"; } catch (_) {}
+  try { muted = store.get("waveover-muted") === "1"; musicOff = store.get("waveover-music-off") === "1"; } catch (_) {}
   function buildAudio(ctx) {
     AC = ctx; voices = [];
     const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; };
@@ -1904,17 +1950,25 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     lose: () => { [440, 392, 349.2, 329.6].forEach((f, i) => play({ f, dur: 0.6, type: "triangle", vol: 0.15, at: i * 0.24, echo: 0.8 })); play({ f: 82.4, to: 41.2, dur: 1.8, type: "sawtooth", vol: 0.1, cut: 900, at: 0.1, echo: 0.5 }); },
   };
   // vibration, in ms (on, off, on...). It follows the sounds but has its own switch. Only the moments that matter buzz,
-  // and never more than one every BUZZ_GAP ms, so a busy fight doesn't rattle. The app version can swap in native haptics here
+  // and never more than one every BUZZ_GAP ms, so a busy fight doesn't rattle. The packaged app uses the phone's
+  // own haptics, which also work on iPhone; a browser uses navigator.vibrate, which is Android only
   const BUZZ = { place: 12, upgrade: [12, 40, 22], sell: 18, deny: [14, 50, 14], special: [30, 60, 30], leak: 55, bigkill: [35, 40, 70], win: [30, 60, 30, 60, 110], lose: [130, 70, 190] };
-  const BUZZ_GAP = 220, canBuzz = !!navigator.vibrate && window.matchMedia("(pointer: coarse)").matches;
+  const HAPTIC = { place: ["impact", "LIGHT"], upgrade: ["impact", "MEDIUM"], sell: ["impact", "LIGHT"], deny: ["notification", "WARNING"], special: ["impact", "HEAVY"], leak: ["notification", "ERROR"], bigkill: ["impact", "HEAVY"], win: ["notification", "SUCCESS"], lose: ["notification", "ERROR"] };
+  const haptics = nativePlugin("Haptics");
+  const BUZZ_GAP = 220, canBuzz = !!haptics || (!!navigator.vibrate && window.matchMedia("(pointer: coarse)").matches);
+  function rumble(name) {
+    if (!haptics) { navigator.vibrate(BUZZ[name]); return; }
+    const [kind, how] = HAPTIC[name];
+    Promise.resolve(haptics[kind](kind === "impact" ? { style: how } : { type: how })).catch(() => {});
+  }
   let buzzOff = false, buzzAt = -1e9;
-  try { buzzOff = localStorage.getItem("waveover-buzz-off") === "1"; } catch (_) {}
+  try { buzzOff = store.get("waveover-buzz-off") === "1"; } catch (_) {}
   function buzz(name) {
     if (!canBuzz || buzzOff || atHome || !BUZZ[name]) return;
     const now = performance.now(), end = name === "win" || name === "lose";
     if (!end && now - buzzAt < BUZZ_GAP) return;
     buzzAt = now;
-    navigator.vibrate(BUZZ[name]);
+    rumble(name);
   }
   const lastSfx = {}, UI_SFX = new Set(["tap", "start", "slide", "level", "tick", "open", "close", "ask"]);
   // gap: least real time between two plays, in ms. x: where on the board, for stereo. arg: extra detail for some sounds
@@ -1986,13 +2040,13 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
 
   function setMuted(m) {
     muted = m;
-    try { localStorage.setItem("waveover-muted", m ? "1" : "0"); } catch (_) {}
+    try { store.set("waveover-muted", m ? "1" : "0"); } catch (_) {}
     if (AC) bus.master.gain.setTargetAtTime(m ? 0 : VOLUME, AC.currentTime, 0.03);
     showSound();
   }
   function setMusicOff(off) {
     musicOff = off;
-    try { localStorage.setItem("waveover-music-off", off ? "1" : "0"); } catch (_) {}
+    try { store.set("waveover-music-off", off ? "1" : "0"); } catch (_) {}
     if (AC) bus.level.gain.setTargetAtTime(off ? 0 : 1, AC.currentTime, 0.08);
     showSound();
   }
@@ -2010,9 +2064,9 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   for (const id of ["musicItem", "homeMusic"]) $(id).addEventListener("click", () => setMusicOff(!musicOff));
   $("buzzItem").addEventListener("click", () => {
     buzzOff = !buzzOff;
-    try { localStorage.setItem("waveover-buzz-off", buzzOff ? "1" : "0"); } catch (_) {}
+    try { store.set("waveover-buzz-off", buzzOff ? "1" : "0"); } catch (_) {}
     showSound();
-    if (!buzzOff) navigator.vibrate(20);
+    if (!buzzOff) rumble("place");
   });
   // a soft tick for menu buttons. Buttons that already make their own sound are left out
   document.addEventListener("click", e => {
@@ -2709,7 +2763,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     b.type = "button"; b.dataset.d = d; b.textContent = DIFFS[d].name;
     b.addEventListener("click", () => {
       diff = d;
-      try { localStorage.setItem("waveover-difficulty", d); } catch (_) {}
+      try { store.set("waveover-difficulty", d); } catch (_) {}
       sfx("level", 0, undefined, d);
       refreshHome();
     });
@@ -2834,10 +2888,10 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   reset();
   showHome();
   requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
-  // sw.js keeps a copy of the game on the device, so it opens offline after the first visit
-  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+  // the packaged app has every file inside it. On the website, sw.js keeps a copy of the game on the device, so it opens offline after the first visit
+  if (!nativeApp && "serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
   for (const ev of ["resize", "orientationchange"]) window.addEventListener(ev, sizeCanvas);
-})();
+});
 </script>
 </body>
 </html>
