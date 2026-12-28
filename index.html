@@ -188,6 +188,10 @@ header.top .stats{color:var(--fg);text-shadow:0 1px 3px #000;font-size:13px;gap:
 .mapcard{grid-area:1/1;position:relative;width:min(56%,calc((100vh - 168px)*1.4));min-width:150px;justify-self:start;display:grid;grid-template-columns:1fr auto;gap:5px 8px;padding:7px;border-radius:11px;background:var(--panel-2);font-size:14px;text-align:left;left:50%;transform:translateX(-50%) scale(.84);transition:left .28s cubic-bezier(.2,.7,.2,1),transform .28s cubic-bezier(.2,.7,.2,1),opacity .28s}
 .mapcard.on{border-color:var(--accent);transform:translateX(-50%);box-shadow:0 0 22px rgba(255,181,71,.22)}
 .mapcard canvas{grid-column:1/-1;width:100%;height:auto;aspect-ratio:3/2;border:0;border-radius:6px;display:block;cursor:inherit}
+.mapcard .lock{display:none;position:absolute;left:50%;top:42%;width:34px;height:34px;transform:translate(-50%,-50%);fill:var(--panel);stroke:var(--fg);stroke-width:1.4;stroke-linecap:round}
+.mapcard.locked .lock{display:block}
+.mapcard.locked canvas{opacity:.3}
+.mapcard.locked span{color:var(--muted)}
 .mapcard .best{color:var(--muted);font-weight:400;font-size:12px;align-self:center;white-space:nowrap}
 .mapcard .best i{font-style:normal;color:var(--accent);letter-spacing:1px}
 .diffs{display:flex;align-self:center;width:min(100%,300px)}
@@ -2548,7 +2552,6 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     cont.hidden = !d;
     cont.classList.toggle("main", !!d);
     els.startBtn.classList.toggle("main", !d);
-    $("startLabel").textContent = d ? "New game" : "Start game";
     if (d) $("contInfo").textContent = saveLabel(d);
     $("scoreBtn").hidden = !loadHigh().some(r => diffOf(r) === diff); // nothing to show until a run is finished on this difficulty
     for (const b of els.maps.children) {
@@ -2560,13 +2563,19 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
         el.append(st, " " + best.pct + "%");
       }
     }
+    showLocks();
     for (const b of $("diffs").children) { b.classList.toggle("on", b.dataset.d === diff); b.setAttribute("aria-pressed", b.dataset.d === diff); }
   }
   const saveLabel = d => (d.wave ? "Wave " + d.wave : "Before wave 1") + " · " + MAPS[d.map].name + " · " + DIFFS[d.diff].name;
   // starting over a saved run asks first
   function askStart(withTutorial) {
     const d = readSave();
-    const go = () => { if (withTutorial === true) tutDone = false; startMatch(); };
+    const go = () => {
+      // the tutorial is always on Classic, and so is any run while the other maps are locked
+      if ((withTutorial === true || lockedMap(mapIdx)) && mapIdx !== 0) selectMap(0);
+      if (withTutorial === true) tutDone = false;
+      startMatch();
+    };
     if (!d) { go(); return; }
     ask("Start a new run?", "It replaces your saved one: " + saveLabel(d) + ".", "New run", "Keep my run", go);
   }
@@ -2589,7 +2598,8 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       stopTutorial();
       restoreRun(saved);
       openBoard();
-      flash("Paused. Press play when you're ready.");
+      if (!tutDone) startTutorial(); // picks up at the step they had reached
+      else flash("Paused. Press play when you're ready.");
     } else {
       clearSave();
       reset();
@@ -2743,6 +2753,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       m.cv = cv;
       const label = document.createElement("span");
       label.textContent = m.name;
+      b.insertAdjacentHTML("beforeend", '<svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 016 0v2"/></svg>');
       const best = document.createElement("span");
       best.className = "best";
       b.append(cv, label, best);
@@ -2756,7 +2767,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     if (MAPS[i].random && !MAPS[i].rows) rollRandom();
     if (i !== mapIdx) sfx("slide", 60, undefined, i);
     loadMap(i);
-    document.getElementById("wallRow").classList.toggle("off", !MAPS[i].random);
+    showLocks();
     if (atHome) startDemo();
     // selected map sits in the middle; the previous map peeks out on the left and the next on the right.
     // Only these three show, and the list wraps around.
@@ -2871,6 +2882,18 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   // people who already have a score or a run from before the tutorial existed don't need it
   let tutDone = store.get(TUT_KEY) === "1" || (store.get(TUT_KEY) === null && (loadHigh().length > 0 || !!readSave()));
   let tut = null; // { i: step, at: when it began, tile, corner }
+  // the other maps open once the tutorial on Classic is finished or skipped
+  let mapsOpen = tutDone;
+  const lockedMap = i => !mapsOpen && Number(i) !== 0;
+  function showLocks() {
+    for (const b of els.maps.children) {
+      const shut = lockedMap(b.dataset.i);
+      b.classList.toggle("locked", shut);
+      b.setAttribute("aria-label", MAPS[b.dataset.i].name + (shut ? ", locked. Play Classic first" : ""));
+    }
+    $("startLabel").textContent = lockedMap(mapIdx) ? "Play Classic first" : $("contBtn").hidden ? "Start game" : "New game";
+    $("wallRow").classList.toggle("off", !MAPS[mapIdx].random || lockedMap(mapIdx));
+  }
   const $tile = t => t && { left: cam.x + t.x * cam.z, top: cam.y + t.y * cam.z, right: cam.x + (t.x + 1) * cam.z, bottom: cam.y + (t.y + 1) * cam.z };
   const overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
   const holding = () => !!S.selType && S.gold >= TOWERS[S.selType].cost;
@@ -2878,7 +2901,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   const TUT = [
     { hold: true, text: () => "Creeps walk from IN to OUT along the arrows. Tap the <b>Dart</b> to pick a tower.", at: () => towerBtns.dart, done: () => holding() || S.towers.length > 0 },
     { hold: true, text: () => (holding() ? "" : "Tap the <b>Dart</b> again. ") + "Tap the glowing tile to build. Towers shoot anything in range.", at: () => (holding() ? tutTile(false) : towerBtns.dart), done: () => S.towers.length > 0 },
-    { hold: true, text: () => (S.towers.length < 2 ? "Creeps have to walk around your towers. Build <b>on the arrows</b> to bend their path." : "See the arrows move? One more Dart will help with wave 1."), at: () => (holding() ? tutTile(S.towers.length < 2) : towerBtns.dart), done: () => S.gold < TOWERS.dart.cost },
+    { hold: true, text: () => (S.towers.length < 2 ? "Creeps have to walk around your towers. Build <b>on the arrows</b> to bend their path." : "See the arrows move? Bend them again with one more Dart."), at: () => (holding() ? tutTile(true) : towerBtns.dart), done: () => S.gold < TOWERS.dart.cost },
     { text: () => "Ready? Tap <b>Call next wave</b>, or wait for the timer.", at: () => els.call, done: () => S.wave > 0 },
     { text: () => "Every kill pays gold. Every creep that reaches OUT costs a life.", done: () => clock - tut.at > 5 && (S.kills > 2 || S.cleared[1]) },
     { when: () => upgradable().length > 0, text: () => (S.selTower ? "Tap <b>Upgrade</b>. The green numbers show what you'll get." : "You have enough gold for an upgrade. Tap the glowing tower."), at: () => (S.selTower ? $("upBtn") : $tile(upgradable()[0])), done: () => S.towers.some(t => t.level > 1) || S.wave > 3 },
@@ -2898,19 +2921,21 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
       if (box.left < safe.l || box.top < safe.t || box.right > trayLeft() || box.bottom > viewH() - safe.b || covers.some(c => overlaps(c, box))) continue;
       const seen = route.filter(t => Math.hypot(t.x - x, t.y - y) <= range).length;
       // on the arrows: a few steps in from IN, near the first tower, so the bend is easy to see
-      const score = seen - (onPath && first ? 2 * Math.abs(Math.hypot(first.x - x, first.y - y) - 2) : 0) - 0.3 * Math.hypot(ENT.x - x, ENT.y - y);
+      const longer = onPath ? 3 * (routeWith(x, y).length - route.length) : 0; // a bend that also makes the walk longer is best
+      const score = seen + longer - (onPath && first ? 2 * Math.abs(Math.hypot(first.x - x, first.y - y) - 2) : 0) - 0.3 * Math.hypot(ENT.x - x, ENT.y - y);
       if (score > bs) { bs = score; best = { x, y }; }
     }
     tut.tile = best;
     return $tile(best);
   }
   function startTutorial() {
-    store.set(TUT_KEY, "0");
+    if (!mapsOpen) store.set(TUT_KEY, "0"); // a replay doesn't lock anything again
     tut = { i: 0, at: clock, tile: null, corner: 0 };
     document.body.classList.add("tut");
   }
   function stopTutorial(finished) {
-    if (finished) { tutDone = true; store.set(TUT_KEY, "1"); }
+    if (finished && !mapsOpen) { mapsOpen = true; store.set(TUT_KEY, "1"); flash("All maps unlocked!"); }
+    if (mapsOpen) tutDone = true;
     tut = null;
     document.body.classList.remove("tut");
     $("tip").hidden = $("ring").hidden = true;
@@ -2921,11 +2946,12 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
     if (S.over) { stopTutorial(true); return; }
     // calling the wave early skips the building steps
     if (S.wave > 0 && tut.i < 4) { tut.i = 4; tut.at = clock; }
-    while (TUT[tut.i].done()) {
+    while (!S.paused && TUT[tut.i].done()) {
       if (TUT[tut.i].last) { stopTutorial(true); return; }
       tut.i++; tut.at = clock; tut.tile = null;
     }
-    const st = TUT[tut.i], tip = $("tip"), ring = $("ring");
+    const paused = { text: () => "The game is paused. Tap play to carry on.", at: () => els.pause };
+    const st = S.paused ? paused : TUT[tut.i], tip = $("tip"), ring = $("ring");
     const show = (!st.when || st.when()) && !S.preview; // out of the way while a tower is being dragged
     tip.hidden = !show;
     if (!show) { ring.hidden = true; return; }
@@ -2955,7 +2981,7 @@ const KIND = { dart: "proj", mortar: "proj", railgun: "rail", pulse: "energy", b
   $("tipSkip").addEventListener("click", () => {
     const early = tutHolds();
     stopTutorial(true);
-    if (early) flash("Wave 1 in " + Math.ceil(S.nextIn) + " seconds. Build your defenses.");
+    if (early) flash("All maps are open. Wave 1 in " + Math.ceil(S.nextIn) + " seconds. Build your defenses.");
   });
   $("tutBtn").addEventListener("click", () => { els.howPanel.hidden = true; askStart(true); });
 
